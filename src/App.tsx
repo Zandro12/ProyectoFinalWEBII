@@ -1,9 +1,9 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { Layout } from './components/layout/Layout'
-import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { GuestRoute } from './components/layout/GuestRoute'
-import { Home } from './pages/Home'
+import { Tablero } from './pages/Tablero'
+import { Detalle } from './pages/Detalle'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
 import { Activate } from './pages/Activate'
@@ -14,9 +14,8 @@ function App() {
       <AuthProvider>
         <Routes>
           <Route element={<Layout />}>
-            <Route element={<ProtectedRoute />}>
-              <Route index element={<Home />} />
-            </Route>
+            <Route index element={<Tablero />} />
+            <Route path="views/:id" element={<Detalle />} />
             <Route element={<GuestRoute />}>
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
