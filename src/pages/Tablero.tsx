@@ -88,7 +88,7 @@ export function Tablero() {
           aria-label="Filtrar por categoría"
           value={filters.category}
           onChange={(e) => updateFilters({ category: e.target.value })}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
         >
           <option value="">Todas las categorías</option>
           {categories.map((category) => (
@@ -102,7 +102,7 @@ export function Tablero() {
           aria-label="Ordenar por"
           value={filters.sort}
           onChange={(e) => updateFilters({ sort: e.target.value as ViewSort })}
-          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-900"
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
         >
           <option value="recent">Más recientes</option>
           <option value="likes">Más likes</option>

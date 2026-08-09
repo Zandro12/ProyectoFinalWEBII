@@ -128,11 +128,12 @@ export function Detalle() {
       )}
 
       {!isAuthenticated && (
-        <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
-          <Link to="/login" state={{ from: `/views/${view.id}` }} className="underline">
-            Iniciá sesión
+        <p className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
+          Necesitás{' '}
+          <Link to="/login" state={{ from: `/views/${view.id}` }} className="font-medium underline">
+            iniciar sesión
           </Link>{' '}
-          para reaccionar a esta publicación.
+          para reaccionar (👍/👎) a esta publicación.
         </p>
       )}
 
