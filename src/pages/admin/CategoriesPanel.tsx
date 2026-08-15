@@ -18,6 +18,10 @@ export function CategoriesPanel() {
   const [formError, setFormError] = useState<string | null>(null)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
+  const [deleteTarget, setDeleteTarget] = useState<Category | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+
   useEffect(() => {
     if (!successMessage) return
     const timer = setTimeout(() => setSuccessMessage(null), 3000)
@@ -107,6 +111,33 @@ export function CategoriesPanel() {
     }
   }
 
+  function closeDelete() {
+    setDeleteTarget(null)
+    setDeleteError(null)
+  }
+
+  async function handleDeleteConfirm() {
+    if (!deleteTarget || !token) return
+    setDeleting(true)
+    setDeleteError(null)
+    try {
+      await AdminCategoriesService.remove(deleteTarget.id, token)
+      setCategories((prev) =>
+        prev.map((c) => (c.id === deleteTarget.id ? { ...c, deletedAt: new Date().toISOString() } : c)),
+      )
+      setSuccessMessage(`Categoría "${deleteTarget.name}" eliminada.`)
+      setDeleteTarget(null)
+    } catch (err) {
+      if (err instanceof ApiClientError && err.status === 409) {
+        setDeleteError('No se puede eliminar: tiene publicaciones asociadas.')
+      } else {
+        setDeleteError('No se pudo eliminar la categoría. Intentá de nuevo.')
+      }
+    } finally {
+      setDeleting(false)
+    }
+  }
+
   return (
     <div>
       <div className="mb-6 flex items-center justify-between">
@@ -170,13 +201,27 @@ export function CategoriesPanel() {
                     </span>
                   </td>
                   <td className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => openEdit(category)}
-                      className="text-sm font-medium text-fuchsia-600 hover:underline dark:text-fuchsia-400"
-                    >
-                      Editar
-                    </button>
+                    <div className="flex gap-3">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(category)}
+                        className="text-sm font-medium text-fuchsia-600 hover:underline dark:text-fuchsia-400"
+                      >
+                        Editar
+                      </button>
+                      {!category.deletedAt && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDeleteTarget(category)
+                            setDeleteError(null)
+                          }}
+                          className="text-sm font-medium text-red-600 hover:underline dark:text-red-400"
+                        >
+                          Eliminar
+                        </button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -239,6 +284,52 @@ export function CategoriesPanel() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {deleteTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-category-title"
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900"
+          >
+            <h2 id="delete-category-title" className="text-lg font-semibold">
+              Eliminar categoría
+            </h2>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              ¿Eliminar "{deleteTarget.name}"? Quedará marcada como inactiva y esta acción no se puede deshacer.
+            </p>
+
+            {deleteError && (
+              <p
+                role="alert"
+                className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+              >
+                {deleteError}
+              </p>
+            )}
+
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={closeDelete}
+                disabled={deleting}
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-gray-700"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteConfirm}
+                disabled={deleting}
+                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+              >
+                {deleting ? 'Eliminando…' : 'Eliminar'}
+              </button>
+            </div>
           </div>
         </div>
       )}
