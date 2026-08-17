@@ -2,11 +2,15 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { Layout } from './components/layout/Layout'
 import { GuestRoute } from './components/layout/GuestRoute'
+import { SuperadminRoute } from './components/layout/SuperadminRoute'
 import { Tablero } from './pages/Tablero'
 import { Detalle } from './pages/Detalle'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
 import { Activate } from './pages/Activate'
+import { UsersPanel } from './pages/admin/UsersPanel'
+import { CategoriesPanel } from './pages/admin/CategoriesPanel'
+import { ModerationPanel } from './pages/admin/ModerationPanel'
 
 function App() {
   return (
@@ -20,6 +24,11 @@ function App() {
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
               <Route path="activate/:token" element={<Activate />} />
+            </Route>
+            <Route element={<SuperadminRoute />}>
+              <Route path="admin/users" element={<UsersPanel />} />
+              <Route path="admin/categories" element={<CategoriesPanel />} />
+              <Route path="admin/moderation" element={<ModerationPanel />} />
             </Route>
           </Route>
         </Routes>
