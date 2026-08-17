@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { ListAdminViewsResponse, ViewStatus } from '../../models'
+import type { ListAdminViewsResponse, PoliticalView, ViewStatus } from '../../models'
 import { AdminViewsService } from '../../services/AdminViewsService'
 import { useAuth } from '../../hooks/useAuth'
 import { formatDate } from '../../utils/formatDate'
@@ -26,6 +26,17 @@ export function ModerationPanel() {
   const [data, setData] = useState<ListAdminViewsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+
+  const [confirmTarget, setConfirmTarget] = useState<PoliticalView | null>(null)
+  const [actionLoading, setActionLoading] = useState(false)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [successMessage, setSuccessMessage] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!successMessage) return
+    const timer = setTimeout(() => setSuccessMessage(null), 3000)
+    return () => clearTimeout(timer)
+  }, [successMessage])
 
   useEffect(() => {
     if (!token) return
@@ -54,9 +65,49 @@ export function ModerationPanel() {
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
 
+  function closeConfirm() {
+    setConfirmTarget(null)
+    setActionError(null)
+  }
+
+  async function handleConfirm() {
+    if (!confirmTarget || !token) return
+    setActionLoading(true)
+    setActionError(null)
+    try {
+      const { view: updated } =
+        confirmTarget.status === 'PUBLISHED'
+          ? await AdminViewsService.unpublish(confirmTarget.id, token)
+          : await AdminViewsService.publish(confirmTarget.id, token)
+
+      setData((prev) =>
+        prev
+          ? { ...prev, views: prev.views.map((v) => (v.id === updated.id ? { ...v, status: updated.status } : v)) }
+          : prev,
+      )
+      setSuccessMessage(
+        updated.status === 'UNPUBLISHED' ? 'Publicación despublicada.' : 'Publicación republicada.',
+      )
+      setConfirmTarget(null)
+    } catch {
+      setActionError('No se pudo completar la acción. Intentá de nuevo.')
+    } finally {
+      setActionLoading(false)
+    }
+  }
+
   return (
     <div>
       <h1 className="mb-6 text-2xl font-semibold">Moderación de contenido</h1>
+
+      {successMessage && (
+        <p
+          role="status"
+          className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 dark:border-green-900 dark:bg-green-950/50 dark:text-green-400"
+        >
+          {successMessage}
+        </p>
+      )}
 
       <select
         aria-label="Filtrar por estado"
@@ -120,12 +171,28 @@ export function ModerationPanel() {
                         👍 {view.totalLikes} · 👎 {view.totalDislikes}
                       </td>
                       <td className="px-4 py-3">
-                        <Link
-                          to={`/views/${view.id}`}
-                          className="text-sm font-medium text-fuchsia-600 hover:underline dark:text-fuchsia-400"
-                        >
-                          Ver detalle
-                        </Link>
+                        <div className="flex gap-3">
+                          <Link
+                            to={`/views/${view.id}`}
+                            className="text-sm font-medium text-fuchsia-600 hover:underline dark:text-fuchsia-400"
+                          >
+                            Ver detalle
+                          </Link>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setConfirmTarget(view)
+                              setActionError(null)
+                            }}
+                            className={`text-sm font-medium hover:underline ${
+                              view.status === 'PUBLISHED'
+                                ? 'text-red-600 dark:text-red-400'
+                                : 'text-green-600 dark:text-green-400'
+                            }`}
+                          >
+                            {view.status === 'PUBLISHED' ? 'Despublicar' : 'Republicar'}
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   )
@@ -158,6 +225,58 @@ export function ModerationPanel() {
             </div>
           )}
         </>
+      )}
+
+      {confirmTarget && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-publish-title"
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900"
+          >
+            <h2 id="confirm-publish-title" className="text-lg font-semibold">
+              {confirmTarget.status === 'PUBLISHED' ? 'Despublicar publicación' : 'Republicar publicación'}
+            </h2>
+            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+              {confirmTarget.status === 'PUBLISHED'
+                ? 'La publicación dejará de verse en el tablero público.'
+                : 'La publicación va a volver a verse en el tablero público.'}
+            </p>
+
+            {actionError && (
+              <p
+                role="alert"
+                className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+              >
+                {actionError}
+              </p>
+            )}
+
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                type="button"
+                onClick={closeConfirm}
+                disabled={actionLoading}
+                className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-gray-700"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirm}
+                disabled={actionLoading}
+                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+              >
+                {actionLoading
+                  ? 'Procesando…'
+                  : confirmTarget.status === 'PUBLISHED'
+                    ? 'Despublicar'
+                    : 'Republicar'}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
