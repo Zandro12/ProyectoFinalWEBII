@@ -5,6 +5,7 @@ import { GuestRoute } from './components/layout/GuestRoute'
 import { SuperadminRoute } from './components/layout/SuperadminRoute'
 import { Tablero } from './pages/Tablero'
 import { Detalle } from './pages/Detalle'
+import { Categoria } from './pages/Categoria'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
 import { Activate } from './pages/Activate'
@@ -20,6 +21,7 @@ function App() {
           <Route element={<Layout />}>
             <Route index element={<Tablero />} />
             <Route path="views/:id" element={<Detalle />} />
+            <Route path="categories/:id" element={<Categoria />} />
             <Route element={<GuestRoute />}>
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
