@@ -5,4 +5,8 @@ function list() {
   return request<{ categories: Category[] }>('/categories', { method: 'GET' })
 }
 
-export const CategoriesService = { list }
+function getById(id: string) {
+  return request<{ category: Category }>(`/categories/${id}`, { method: 'GET' })
+}
+
+export const CategoriesService = { list, getById }
