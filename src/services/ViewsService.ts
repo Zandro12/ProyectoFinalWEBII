@@ -26,4 +26,12 @@ function react(viewId: string, side: 'a' | 'b', type: 'like' | 'dislike', token:
   return request<ReactionResult>(`/views/${viewId}/sides/${side}/${type}`, { method: 'POST', token })
 }
 
-export const ViewsService = { list, getById, react }
+function search(q: string, params: { page?: number; limit?: number } = {}, token?: string | null) {
+  const query = new URLSearchParams()
+  query.set('q', q)
+  if (params.page) query.set('page', String(params.page))
+  if (params.limit) query.set('limit', String(params.limit))
+  return request<ListViewsResponse>(`/search?${query.toString()}`, { method: 'GET', token })
+}
+
+export const ViewsService = { list, getById, react, search }
