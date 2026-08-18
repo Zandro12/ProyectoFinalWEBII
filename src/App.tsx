@@ -6,6 +6,7 @@ import { SuperadminRoute } from './components/layout/SuperadminRoute'
 import { Tablero } from './pages/Tablero'
 import { Detalle } from './pages/Detalle'
 import { Categoria } from './pages/Categoria'
+import { Busqueda } from './pages/Busqueda'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
 import { Activate } from './pages/Activate'
@@ -22,6 +23,7 @@ function App() {
             <Route index element={<Tablero />} />
             <Route path="views/:id" element={<Detalle />} />
             <Route path="categories/:id" element={<Categoria />} />
+            <Route path="search" element={<Busqueda />} />
             <Route element={<GuestRoute />}>
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
