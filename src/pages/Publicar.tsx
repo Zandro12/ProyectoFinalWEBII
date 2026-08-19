@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Category } from '../models'
 import { CategoriesService } from '../services/CategoriesService'
+import { SideFormSection } from '../components/forms/SideFormSection'
 
 const TITLE_MAX_LENGTH = 120
 
@@ -8,6 +9,10 @@ export function Publicar() {
   const [categories, setCategories] = useState<Category[]>([])
   const [title, setTitle] = useState('')
   const [categoryId, setCategoryId] = useState('')
+  const [sideTitle, setSideTitle] = useState('')
+  const [sideDescription, setSideDescription] = useState('')
+  const [counterpartTitle, setCounterpartTitle] = useState('')
+  const [counterpartDescription, setCounterpartDescription] = useState('')
 
   useEffect(() => {
     CategoriesService.list()
@@ -57,6 +62,24 @@ export function Publicar() {
             ))}
           </select>
         </div>
+
+        <SideFormSection
+          idPrefix="side"
+          label="Postura"
+          title={sideTitle}
+          description={sideDescription}
+          onTitleChange={setSideTitle}
+          onDescriptionChange={setSideDescription}
+        />
+
+        <SideFormSection
+          idPrefix="counterpart"
+          label="Contrapostura"
+          title={counterpartTitle}
+          description={counterpartDescription}
+          onTitleChange={setCounterpartTitle}
+          onDescriptionChange={setCounterpartDescription}
+        />
       </form>
     </div>
   )
