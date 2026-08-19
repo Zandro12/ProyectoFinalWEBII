@@ -1,5 +1,12 @@
 import { request } from './httpClient'
-import type { ListViewsParams, ListViewsResponse, PoliticalView, ReactionResult } from '../models'
+import type {
+  CreateViewInput,
+  ListViewsParams,
+  ListViewsResponse,
+  PoliticalView,
+  ReactionResult,
+  UpdateViewInput,
+} from '../models'
 
 function buildQuery(params: ListViewsParams): string {
   const search = new URLSearchParams()
@@ -34,4 +41,12 @@ function search(q: string, params: { page?: number; limit?: number } = {}, token
   return request<ListViewsResponse>(`/search?${query.toString()}`, { method: 'GET', token })
 }
 
-export const ViewsService = { list, getById, react, search }
+function create(input: CreateViewInput, token: string) {
+  return request<{ view: PoliticalView }>('/views', { method: 'POST', body: input, token })
+}
+
+function update(id: string, input: UpdateViewInput, token: string) {
+  return request<{ view: PoliticalView }>(`/views/${id}`, { method: 'PUT', body: input, token })
+}
+
+export const ViewsService = { list, getById, react, search, create, update }
