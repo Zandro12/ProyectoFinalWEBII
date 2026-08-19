@@ -1,3 +1,6 @@
+import type { CreateSourceInput } from '../../models'
+import { SourceListEditor } from './SourceListEditor'
+
 const MIN_DESCRIPTION_LENGTH = 100
 
 interface SideFormSectionProps {
@@ -5,8 +8,10 @@ interface SideFormSectionProps {
   label: 'Postura' | 'Contrapostura'
   title: string
   description: string
+  sources: CreateSourceInput[]
   onTitleChange: (value: string) => void
   onDescriptionChange: (value: string) => void
+  onSourcesChange: (next: CreateSourceInput[]) => void
 }
 
 export function SideFormSection({
@@ -14,8 +19,10 @@ export function SideFormSection({
   label,
   title,
   description,
+  sources,
   onTitleChange,
   onDescriptionChange,
+  onSourcesChange,
 }: SideFormSectionProps) {
   const remaining = MIN_DESCRIPTION_LENGTH - description.length
 
@@ -53,6 +60,8 @@ export function SideFormSection({
           {remaining > 0 ? `Faltan al menos ${remaining} caracteres.` : `${description.length} caracteres.`}
         </span>
       </div>
+
+      <SourceListEditor sources={sources} onChange={onSourcesChange} />
     </fieldset>
   )
 }

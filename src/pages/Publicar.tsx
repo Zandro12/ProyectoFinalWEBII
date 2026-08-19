@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Category } from '../models'
+import type { Category, CreateSourceInput } from '../models'
 import { CategoriesService } from '../services/CategoriesService'
 import { SideFormSection } from '../components/forms/SideFormSection'
 
@@ -11,8 +11,10 @@ export function Publicar() {
   const [categoryId, setCategoryId] = useState('')
   const [sideTitle, setSideTitle] = useState('')
   const [sideDescription, setSideDescription] = useState('')
+  const [sideSources, setSideSources] = useState<CreateSourceInput[]>([])
   const [counterpartTitle, setCounterpartTitle] = useState('')
   const [counterpartDescription, setCounterpartDescription] = useState('')
+  const [counterpartSources, setCounterpartSources] = useState<CreateSourceInput[]>([])
 
   useEffect(() => {
     CategoriesService.list()
@@ -68,8 +70,10 @@ export function Publicar() {
           label="Postura"
           title={sideTitle}
           description={sideDescription}
+          sources={sideSources}
           onTitleChange={setSideTitle}
           onDescriptionChange={setSideDescription}
+          onSourcesChange={setSideSources}
         />
 
         <SideFormSection
@@ -77,8 +81,10 @@ export function Publicar() {
           label="Contrapostura"
           title={counterpartTitle}
           description={counterpartDescription}
+          sources={counterpartSources}
           onTitleChange={setCounterpartTitle}
           onDescriptionChange={setCounterpartDescription}
+          onSourcesChange={setCounterpartSources}
         />
       </form>
     </div>
