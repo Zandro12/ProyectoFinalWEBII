@@ -79,3 +79,48 @@ export interface ReactionResult {
   dislikeCount: number
   myReaction: ReactionType | null
 }
+
+export interface SearchViewSide {
+  type: SideType
+  title: string
+}
+
+export interface SearchViewResult {
+  id: string
+  categoryId: string
+  authorId: string
+  status: ViewStatus
+  createdAt: string
+  updatedAt: string
+  category: Category
+  author: ViewAuthor
+  sides: SearchViewSide[]
+}
+
+export interface SearchResponse {
+  views: SearchViewResult[]
+  categories: Category[]
+  hashtags: Hashtag[]
+  authors: ViewAuthor[]
+}
+
+export interface CreateSourceInput {
+  type: SourceType
+  url: string
+  label?: string
+}
+
+export interface CreateSideInput {
+  title: string
+  description: string
+  sources: CreateSourceInput[]
+}
+
+export interface CreateViewInput {
+  categoryId: string
+  side: CreateSideInput
+  counterpart: CreateSideInput
+  hashtags?: string[]
+}
+
+export type UpdateViewInput = CreateViewInput

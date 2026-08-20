@@ -26,7 +26,7 @@ function addToHistory(entry: HistoryEntry) {
 
 export function Detalle() {
   const { id } = useParams<{ id: string }>()
-  const { token, isAuthenticated } = useAuth()
+  const { token, user, isAuthenticated } = useAuth()
   const navigate = useNavigate()
 
   const [view, setView] = useState<PoliticalView | null>(null)
@@ -106,9 +106,20 @@ export function Detalle() {
 
   return (
     <div>
-      <Link to="/" className="mb-4 inline-block text-sm text-fuchsia-600 hover:underline dark:text-fuchsia-400">
-        ← Volver al tablero
-      </Link>
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <Link to="/" className="inline-block text-sm text-fuchsia-600 hover:underline dark:text-fuchsia-400">
+          ← Volver al tablero
+        </Link>
+
+        {user?.id === view.authorId && (
+          <Link
+            to={`/views/${view.id}/edit`}
+            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-700"
+          >
+            Editar
+          </Link>
+        )}
+      </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded-full bg-fuchsia-100 px-2.5 py-1 font-medium text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">

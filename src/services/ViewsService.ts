@@ -1,5 +1,13 @@
 import { request } from './httpClient'
-import type { ListViewsParams, ListViewsResponse, PoliticalView, ReactionResult } from '../models'
+import type {
+  CreateViewInput,
+  ListViewsParams,
+  ListViewsResponse,
+  PoliticalView,
+  ReactionResult,
+  SearchResponse,
+  UpdateViewInput,
+} from '../models'
 
 function buildQuery(params: ListViewsParams): string {
   const search = new URLSearchParams()
@@ -26,4 +34,18 @@ function react(viewId: string, side: 'a' | 'b', type: 'like' | 'dislike', token:
   return request<ReactionResult>(`/views/${viewId}/sides/${side}/${type}`, { method: 'POST', token })
 }
 
-export const ViewsService = { list, getById, react }
+function search(q: string, token?: string | null) {
+  // El API no pagina la busqueda (siempre trae hasta 20 vistas, sin page/limit).
+  const query = new URLSearchParams({ q })
+  return request<SearchResponse>(`/search?${query.toString()}`, { method: 'GET', token })
+}
+
+function create(input: CreateViewInput, token: string) {
+  return request<{ view: PoliticalView }>('/views', { method: 'POST', body: input, token })
+}
+
+function update(id: string, input: UpdateViewInput, token: string) {
+  return request<{ view: PoliticalView }>(`/views/${id}`, { method: 'PUT', body: input, token })
+}
+
+export const ViewsService = { list, getById, react, search, create, update }
