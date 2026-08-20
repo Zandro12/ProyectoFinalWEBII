@@ -16,6 +16,8 @@ export function Categoria() {
   const [notFound, setNotFound] = useState(false)
   const [data, setData] = useState<ListViewsResponse | null>(null)
   const [sort, setSort] = useState<ViewSort>('recent')
+  const [hashtagInput, setHashtagInput] = useState('')
+  const [hashtag, setHashtag] = useState('')
   const [page, setPage] = useState(1)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -38,12 +40,20 @@ export function Categoria() {
   }, [id])
 
   useEffect(() => {
+    const timer = setTimeout(() => {
+      setHashtag(hashtagInput.trim())
+      setPage(1)
+    }, 300)
+    return () => clearTimeout(timer)
+  }, [hashtagInput])
+
+  useEffect(() => {
     if (!id) return
     let cancelled = false
     setLoading(true)
     setError(null)
 
-    ViewsService.list({ category: id, sort, page, limit: PAGE_SIZE }, token)
+    ViewsService.list({ category: id, sort, hashtag: hashtag || undefined, page, limit: PAGE_SIZE }, token)
       .then((result) => {
         if (!cancelled) setData(result)
       })
@@ -57,7 +67,7 @@ export function Categoria() {
     return () => {
       cancelled = true
     }
-  }, [id, sort, page, token])
+  }, [id, sort, hashtag, page, token])
 
   function updateSort(next: ViewSort) {
     setSort(next)
@@ -92,7 +102,16 @@ export function Categoria() {
         {data?.total ?? 0} publicaciones en esta categoría
       </p>
 
-      <div className="mb-6">
+      <div className="mb-6 flex flex-wrap gap-3">
+        <input
+          type="text"
+          aria-label="Filtrar por hashtag"
+          placeholder="Filtrar por hashtag…"
+          value={hashtagInput}
+          onChange={(e) => setHashtagInput(e.target.value)}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+        />
+
         <select
           aria-label="Ordenar por"
           value={sort}
