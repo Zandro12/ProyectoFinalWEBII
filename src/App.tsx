@@ -2,11 +2,13 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { Layout } from './components/layout/Layout'
 import { GuestRoute } from './components/layout/GuestRoute'
+import { ProtectedRoute } from './components/layout/ProtectedRoute'
 import { SuperadminRoute } from './components/layout/SuperadminRoute'
 import { Tablero } from './pages/Tablero'
 import { Detalle } from './pages/Detalle'
 import { Categoria } from './pages/Categoria'
 import { Busqueda } from './pages/Busqueda'
+import { Publicar } from './pages/Publicar'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
 import { Activate } from './pages/Activate'
@@ -24,6 +26,9 @@ function App() {
             <Route path="views/:id" element={<Detalle />} />
             <Route path="categories/:id" element={<Categoria />} />
             <Route path="search" element={<Busqueda />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="views/new" element={<Publicar />} />
+            </Route>
             <Route element={<GuestRoute />}>
               <Route path="login" element={<Login />} />
               <Route path="register" element={<Register />} />
