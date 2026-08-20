@@ -1,12 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { Category, CreateSourceInput } from '../models'
 import { CategoriesService } from '../services/CategoriesService'
+import { ViewsService } from '../services/ViewsService'
+import { ApiClientError } from '../services/ApiClientError'
+import { useAuth } from '../hooks/useAuth'
 import { SideFormSection } from '../components/forms/SideFormSection'
 import { HashtagInput } from '../components/forms/HashtagInput'
 
 const TITLE_MAX_LENGTH = 120
 
+function publishErrorMessage(error: unknown): string {
+  if (error instanceof ApiClientError) return error.message
+  return 'Ocurrió un error inesperado. Intentá de nuevo.'
+}
+
 export function Publicar() {
+  const { token } = useAuth()
+  const navigate = useNavigate()
   const [categories, setCategories] = useState<Category[]>([])
   const [title, setTitle] = useState('')
   const [categoryId, setCategoryId] = useState('')
@@ -17,6 +28,8 @@ export function Publicar() {
   const [counterpartDescription, setCounterpartDescription] = useState('')
   const [counterpartSources, setCounterpartSources] = useState<CreateSourceInput[]>([])
   const [hashtags, setHashtags] = useState<string[]>([])
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     CategoriesService.list()
@@ -24,11 +37,37 @@ export function Publicar() {
       .catch(() => setCategories([]))
   }, [])
 
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    if (submitting || !token) return
+
+    setSubmitting(true)
+    setError(null)
+    try {
+      const { view } = await ViewsService.create(
+        {
+          title,
+          categoryId,
+          hashtags,
+          sides: [
+            { type: 'SIDE', title: sideTitle, description: sideDescription, sources: sideSources },
+            { type: 'COUNTERPART', title: counterpartTitle, description: counterpartDescription, sources: counterpartSources },
+          ],
+        },
+        token,
+      )
+      navigate(`/views/${view.id}`)
+    } catch (err) {
+      setError(publishErrorMessage(err))
+      setSubmitting(false)
+    }
+  }
+
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-6 text-2xl font-semibold">Nueva publicación</h1>
 
-      <form className="flex flex-col gap-4" noValidate>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="title" className="text-sm font-medium">
             Título de la publicación
@@ -90,6 +129,20 @@ export function Publicar() {
           onDescriptionChange={setCounterpartDescription}
           onSourcesChange={setCounterpartSources}
         />
+
+        {error && (
+          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+            {error}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={submitting}
+          className="mt-2 self-start rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting ? 'Publicando…' : 'Publicar'}
+        </button>
       </form>
     </div>
   )
