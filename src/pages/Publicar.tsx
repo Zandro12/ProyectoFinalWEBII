@@ -5,14 +5,25 @@ import { CategoriesService } from '../services/CategoriesService'
 import { ViewsService } from '../services/ViewsService'
 import { ApiClientError } from '../services/ApiClientError'
 import { useAuth } from '../hooks/useAuth'
-import { SideFormSection } from '../components/forms/SideFormSection'
+import { SideFormSection, MIN_DESCRIPTION_LENGTH } from '../components/forms/SideFormSection'
 import { HashtagInput } from '../components/forms/HashtagInput'
+import type { CreateSideInput } from '../models'
 
 const TITLE_MAX_LENGTH = 120
 
 function publishErrorMessage(error: unknown): string {
   if (error instanceof ApiClientError) return error.message
   return 'Ocurrió un error inesperado. Intentá de nuevo.'
+}
+
+function validateSide(side: CreateSideInput, label: string): string | null {
+  if (!side.title.trim()) return `Falta el título de la ${label}.`
+  if (side.description.trim().length < MIN_DESCRIPTION_LENGTH) {
+    return `El argumento de la ${label} debe tener al menos ${MIN_DESCRIPTION_LENGTH} caracteres.`
+  }
+  if (side.sources.length === 0) return `Agregá al menos una fuente en la ${label}.`
+  if (side.sources.some((source) => !source.url.trim())) return `Completá la URL de todas las fuentes de la ${label}.`
+  return null
 }
 
 export function Publicar() {
@@ -41,21 +52,32 @@ export function Publicar() {
     event.preventDefault()
     if (submitting || !token) return
 
+    const side: CreateSideInput = { type: 'SIDE', title: sideTitle, description: sideDescription, sources: sideSources }
+    const counterpart: CreateSideInput = {
+      type: 'COUNTERPART',
+      title: counterpartTitle,
+      description: counterpartDescription,
+      sources: counterpartSources,
+    }
+
+    if (!title.trim()) {
+      setError('El título de la publicación es obligatorio.')
+      return
+    }
+    if (!categoryId) {
+      setError('Seleccioná una categoría.')
+      return
+    }
+    const sideError = validateSide(side, 'Postura') ?? validateSide(counterpart, 'Contrapostura')
+    if (sideError) {
+      setError(sideError)
+      return
+    }
+
     setSubmitting(true)
     setError(null)
     try {
-      const { view } = await ViewsService.create(
-        {
-          title,
-          categoryId,
-          hashtags,
-          sides: [
-            { type: 'SIDE', title: sideTitle, description: sideDescription, sources: sideSources },
-            { type: 'COUNTERPART', title: counterpartTitle, description: counterpartDescription, sources: counterpartSources },
-          ],
-        },
-        token,
-      )
+      const { view } = await ViewsService.create({ title, categoryId, hashtags, sides: [side, counterpart] }, token)
       navigate(`/views/${view.id}`)
     } catch (err) {
       setError(publishErrorMessage(err))

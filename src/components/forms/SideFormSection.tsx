@@ -1,7 +1,7 @@
 import type { CreateSourceInput } from '../../models'
 import { SourceListEditor } from './SourceListEditor'
 
-const MIN_DESCRIPTION_LENGTH = 100
+export const MIN_DESCRIPTION_LENGTH = 100
 
 interface SideFormSectionProps {
   idPrefix: string
