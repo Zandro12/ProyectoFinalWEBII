@@ -1,13 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import type { ListViewsResponse } from '../models'
+import type { SearchResponse } from '../models'
 import { ViewsService } from '../services/ViewsService'
 import { useAuth } from '../hooks/useAuth'
 import { formatDate } from '../utils/formatDate'
 
-const PAGE_SIZE = 12
-
-function highlight(text: string, term: string) {
+function highlight(text: string | undefined, term: string) {
+  if (!text) return null
   if (!term) return text
   const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
   const parts = text.split(new RegExp(`(${escaped})`, 'gi'))
@@ -29,7 +28,7 @@ export function Busqueda() {
   const navigate = useNavigate()
 
   const [inputValue, setInputValue] = useState(q)
-  const [data, setData] = useState<ListViewsResponse | null>(null)
+  const [data, setData] = useState<SearchResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -46,7 +45,7 @@ export function Busqueda() {
     setLoading(true)
     setError(null)
 
-    ViewsService.search(q, { limit: PAGE_SIZE }, token)
+    ViewsService.search(q, token)
       .then((result) => {
         if (!cancelled) setData(result)
       })
@@ -98,7 +97,7 @@ export function Busqueda() {
         <>
           <h1 className="mb-1 text-xl font-semibold">Resultados para: "{q}"</h1>
           <p className="mb-6 text-sm text-gray-500 dark:text-gray-400">
-            {data?.total ?? 0} resultado{data?.total === 1 ? '' : 's'}
+            {data?.views.length ?? 0} resultado{data?.views.length === 1 ? '' : 's'}
           </p>
 
           {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Buscando…</p>}
@@ -132,11 +131,6 @@ export function Busqueda() {
                       <span className="text-gray-500 dark:text-gray-400">{formatDate(view.createdAt)}</span>
                     </div>
                     {side && <p className="font-medium">{highlight(side.title, q)}</p>}
-                    {side && (
-                      <p className="mt-1 line-clamp-2 text-sm text-gray-600 dark:text-gray-400">
-                        {highlight(side.description, q)}
-                      </p>
-                    )}
                   </Link>
                 )
               })}
