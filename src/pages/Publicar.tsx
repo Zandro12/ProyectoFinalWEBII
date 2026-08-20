@@ -85,6 +85,25 @@ export function Publicar() {
     }
   }
 
+  function isDirty() {
+    return (
+      title.trim() !== '' ||
+      categoryId !== '' ||
+      hashtags.length > 0 ||
+      sideTitle.trim() !== '' ||
+      sideDescription.trim() !== '' ||
+      sideSources.length > 0 ||
+      counterpartTitle.trim() !== '' ||
+      counterpartDescription.trim() !== '' ||
+      counterpartSources.length > 0
+    )
+  }
+
+  function handleCancel() {
+    if (isDirty() && !window.confirm('¿Descartar los cambios sin guardar?')) return
+    navigate(-1)
+  }
+
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-6 text-2xl font-semibold">Nueva publicación</h1>
@@ -158,13 +177,23 @@ export function Publicar() {
           </p>
         )}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="mt-2 self-start rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {submitting ? 'Publicando…' : 'Publicar'}
-        </button>
+        <div className="mt-2 flex items-center gap-3">
+          <button
+            type="submit"
+            disabled={submitting}
+            className="rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {submitting ? 'Publicando…' : 'Publicar'}
+          </button>
+          <button
+            type="button"
+            onClick={handleCancel}
+            disabled={submitting}
+            className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700"
+          >
+            Cancelar
+          </button>
+        </div>
       </form>
     </div>
   )
