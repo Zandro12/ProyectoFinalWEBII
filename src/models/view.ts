@@ -38,7 +38,6 @@ export interface ViewAuthor {
 
 export interface PoliticalView {
   id: string
-  title: string
   categoryId: string
   category: Category
   authorId: string
@@ -81,6 +80,30 @@ export interface ReactionResult {
   myReaction: ReactionType | null
 }
 
+export interface SearchViewSide {
+  type: SideType
+  title: string
+}
+
+export interface SearchViewResult {
+  id: string
+  categoryId: string
+  authorId: string
+  status: ViewStatus
+  createdAt: string
+  updatedAt: string
+  category: Category
+  author: ViewAuthor
+  sides: SearchViewSide[]
+}
+
+export interface SearchResponse {
+  views: SearchViewResult[]
+  categories: Category[]
+  hashtags: Hashtag[]
+  authors: ViewAuthor[]
+}
+
 export interface CreateSourceInput {
   type: SourceType
   url: string
@@ -88,17 +111,16 @@ export interface CreateSourceInput {
 }
 
 export interface CreateSideInput {
-  type: SideType
   title: string
   description: string
   sources: CreateSourceInput[]
 }
 
 export interface CreateViewInput {
-  title: string
   categoryId: string
-  hashtags: string[]
-  sides: [CreateSideInput, CreateSideInput]
+  side: CreateSideInput
+  counterpart: CreateSideInput
+  hashtags?: string[]
 }
 
 export type UpdateViewInput = CreateViewInput

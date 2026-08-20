@@ -16,6 +16,16 @@ function publishErrorMessage(error: unknown): string {
   return 'Ocurrió un error inesperado. Intentá de nuevo.'
 }
 
+function cleanSources(sources: CreateSourceInput[]): CreateSourceInput[] {
+  // El API rechaza label: "" (min 1 caracter si viene presente); si esta
+  // vacio se omite el campo por completo en vez de mandar string vacio.
+  return sources.map((source) => ({
+    type: source.type,
+    url: source.url,
+    ...(source.label?.trim() ? { label: source.label.trim() } : {}),
+  }))
+}
+
 function validateSide(side: CreateSideInput, label: string): string | null {
   if (!side.title.trim()) return `Falta el título de la ${label}.`
   if (side.description.trim().length < MIN_DESCRIPTION_LENGTH) {
@@ -63,7 +73,6 @@ export function Publicar() {
         if (cancelled) return
         const side = view.sides.find((s) => s.type === 'SIDE')
         const counterpart = view.sides.find((s) => s.type === 'COUNTERPART')
-        setTitle(view.title)
         setCategoryId(view.categoryId)
         setHashtags(view.hashtags.map((h) => h.name))
         setSideTitle(side?.title ?? '')
@@ -91,12 +100,11 @@ export function Publicar() {
     event.preventDefault()
     if (submitting || !token) return
 
-    const side: CreateSideInput = { type: 'SIDE', title: sideTitle, description: sideDescription, sources: sideSources }
+    const side: CreateSideInput = { title: sideTitle, description: sideDescription, sources: cleanSources(sideSources) }
     const counterpart: CreateSideInput = {
-      type: 'COUNTERPART',
       title: counterpartTitle,
       description: counterpartDescription,
-      sources: counterpartSources,
+      sources: cleanSources(counterpartSources),
     }
 
     if (!title.trim()) {
@@ -116,7 +124,9 @@ export function Publicar() {
     setSubmitting(true)
     setError(null)
     try {
-      const input = { title, categoryId, hashtags, sides: [side, counterpart] as [CreateSideInput, CreateSideInput] }
+      // El API no persiste un titulo a nivel de publicacion (solo por lado);
+      // el campo "title" de este formulario queda sin enviar.
+      const input = { categoryId, side, counterpart, hashtags }
       const { view } = isEditMode && id
         ? await ViewsService.update(id, input, token)
         : await ViewsService.create(input, token)
