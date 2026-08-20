@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Category, CreateSourceInput } from '../models'
 import { CategoriesService } from '../services/CategoriesService'
 import { SideFormSection } from '../components/forms/SideFormSection'
+import { HashtagInput } from '../components/forms/HashtagInput'
 
 const TITLE_MAX_LENGTH = 120
 
@@ -15,6 +16,7 @@ export function Publicar() {
   const [counterpartTitle, setCounterpartTitle] = useState('')
   const [counterpartDescription, setCounterpartDescription] = useState('')
   const [counterpartSources, setCounterpartSources] = useState<CreateSourceInput[]>([])
+  const [hashtags, setHashtags] = useState<string[]>([])
 
   useEffect(() => {
     CategoriesService.list()
@@ -64,6 +66,8 @@ export function Publicar() {
             ))}
           </select>
         </div>
+
+        <HashtagInput hashtags={hashtags} onChange={setHashtags} />
 
         <SideFormSection
           idPrefix="side"
