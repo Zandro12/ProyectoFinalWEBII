@@ -107,10 +107,6 @@ export function Publicar() {
       sources: cleanSources(counterpartSources),
     }
 
-    if (!title.trim()) {
-      setError('El título de la publicación es obligatorio.')
-      return
-    }
     if (!categoryId) {
       setError('Seleccioná una categoría.')
       return
