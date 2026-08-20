@@ -38,6 +38,7 @@ export interface ViewAuthor {
 
 export interface PoliticalView {
   id: string
+  title: string
   categoryId: string
   category: Category
   authorId: string

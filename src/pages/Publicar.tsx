@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import type { Category, CreateSourceInput } from '../models'
 import { CategoriesService } from '../services/CategoriesService'
 import { ViewsService } from '../services/ViewsService'
@@ -27,9 +27,13 @@ function validateSide(side: CreateSideInput, label: string): string | null {
 }
 
 export function Publicar() {
+  const { id } = useParams<{ id: string }>()
+  const isEditMode = Boolean(id)
   const { token } = useAuth()
   const navigate = useNavigate()
   const [categories, setCategories] = useState<Category[]>([])
+  const [loadingView, setLoadingView] = useState(isEditMode)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [title, setTitle] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [sideTitle, setSideTitle] = useState('')
@@ -47,6 +51,41 @@ export function Publicar() {
       .then(({ categories }) => setCategories(categories))
       .catch(() => setCategories([]))
   }, [])
+
+  useEffect(() => {
+    if (!id) return
+    let cancelled = false
+    setLoadingView(true)
+    setLoadError(null)
+
+    ViewsService.getById(id, token)
+      .then(({ view }) => {
+        if (cancelled) return
+        const side = view.sides.find((s) => s.type === 'SIDE')
+        const counterpart = view.sides.find((s) => s.type === 'COUNTERPART')
+        setTitle(view.title)
+        setCategoryId(view.categoryId)
+        setHashtags(view.hashtags.map((h) => h.name))
+        setSideTitle(side?.title ?? '')
+        setSideDescription(side?.description ?? '')
+        setSideSources(side?.sources.map((s) => ({ type: s.type, url: s.url, label: s.label ?? undefined })) ?? [])
+        setCounterpartTitle(counterpart?.title ?? '')
+        setCounterpartDescription(counterpart?.description ?? '')
+        setCounterpartSources(
+          counterpart?.sources.map((s) => ({ type: s.type, url: s.url, label: s.label ?? undefined })) ?? [],
+        )
+      })
+      .catch(() => {
+        if (!cancelled) setLoadError('No se pudo cargar esta publicación para editarla.')
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingView(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [id, token])
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -77,7 +116,10 @@ export function Publicar() {
     setSubmitting(true)
     setError(null)
     try {
-      const { view } = await ViewsService.create({ title, categoryId, hashtags, sides: [side, counterpart] }, token)
+      const input = { title, categoryId, hashtags, sides: [side, counterpart] as [CreateSideInput, CreateSideInput] }
+      const { view } = isEditMode && id
+        ? await ViewsService.update(id, input, token)
+        : await ViewsService.create(input, token)
       navigate(`/views/${view.id}`)
     } catch (err) {
       setError(publishErrorMessage(err))
@@ -104,9 +146,21 @@ export function Publicar() {
     navigate(-1)
   }
 
+  if (loadingView) {
+    return <p className="text-sm text-gray-500 dark:text-gray-400">Cargando publicación…</p>
+  }
+
+  if (loadError) {
+    return (
+      <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+        {loadError}
+      </p>
+    )
+  }
+
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mb-6 text-2xl font-semibold">Nueva publicación</h1>
+      <h1 className="mb-6 text-2xl font-semibold">{isEditMode ? 'Editar publicación' : 'Nueva publicación'}</h1>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col gap-1.5">
@@ -183,7 +237,7 @@ export function Publicar() {
             disabled={submitting}
             className="rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {submitting ? 'Publicando…' : 'Publicar'}
+            {submitting ? (isEditMode ? 'Guardando…' : 'Publicando…') : isEditMode ? 'Guardar cambios' : 'Publicar'}
           </button>
           <button
             type="button"
