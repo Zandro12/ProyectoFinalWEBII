@@ -28,6 +28,7 @@ function App() {
             <Route path="search" element={<Busqueda />} />
             <Route element={<ProtectedRoute />}>
               <Route path="views/new" element={<Publicar />} />
+              <Route path="views/:id/edit" element={<Publicar />} />
             </Route>
             <Route element={<GuestRoute />}>
               <Route path="login" element={<Login />} />
