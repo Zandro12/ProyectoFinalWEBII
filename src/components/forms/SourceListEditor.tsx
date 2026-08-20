@@ -1,4 +1,5 @@
 import type { CreateSourceInput, SourceType } from '../../models'
+import { getYoutubeEmbedUrl } from '../../utils/youtube'
 
 const SOURCE_TYPE_LABEL: Record<SourceType, string> = {
   LINK: 'Enlace',
@@ -30,49 +31,65 @@ export function SourceListEditor({ sources, onChange }: SourceListEditorProps) {
     <div className="mt-3 flex flex-col gap-3">
       <p className="text-sm font-medium">Fuentes</p>
 
-      {sources.map((source, index) => (
-        <div key={index} className="flex flex-col gap-2 rounded-lg border border-gray-200 p-3 dark:border-gray-700 sm:flex-row sm:items-center">
-          <select
-            aria-label="Tipo de fuente"
-            value={source.type}
-            onChange={(e) => updateSource(index, { type: e.target.value as SourceType })}
-            className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-          >
-            {Object.entries(SOURCE_TYPE_LABEL).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
+      {sources.map((source, index) => {
+        const embedUrl = source.type === 'YOUTUBE' ? getYoutubeEmbedUrl(source.url) : null
+        return (
+          <div key={index} className="rounded-lg border border-gray-200 p-3 dark:border-gray-700">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+              <select
+                aria-label="Tipo de fuente"
+                value={source.type}
+                onChange={(e) => updateSource(index, { type: e.target.value as SourceType })}
+                className="rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+              >
+                {Object.entries(SOURCE_TYPE_LABEL).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
 
-          <input
-            type="url"
-            required
-            placeholder="URL"
-            aria-label="URL de la fuente"
-            value={source.url}
-            onChange={(e) => updateSource(index, { url: e.target.value })}
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-          />
+              <input
+                type="url"
+                required
+                placeholder="URL"
+                aria-label="URL de la fuente"
+                value={source.url}
+                onChange={(e) => updateSource(index, { url: e.target.value })}
+                className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+              />
 
-          <input
-            type="text"
-            placeholder="Título descriptivo"
-            aria-label="Título de la fuente"
-            value={source.label ?? ''}
-            onChange={(e) => updateSource(index, { label: e.target.value })}
-            className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-          />
+              <input
+                type="text"
+                placeholder="Título descriptivo"
+                aria-label="Título de la fuente"
+                value={source.label ?? ''}
+                onChange={(e) => updateSource(index, { label: e.target.value })}
+                className="flex-1 rounded-lg border border-gray-300 bg-white px-2 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+              />
 
-          <button
-            type="button"
-            onClick={() => removeSource(index)}
-            className="text-sm text-red-600 hover:underline dark:text-red-400"
-          >
-            Eliminar
-          </button>
-        </div>
-      ))}
+              <button
+                type="button"
+                onClick={() => removeSource(index)}
+                className="text-sm text-red-600 hover:underline dark:text-red-400"
+              >
+                Eliminar
+              </button>
+            </div>
+
+            {embedUrl && (
+              <div className="mt-3 aspect-video w-full max-w-md overflow-hidden rounded-lg">
+                <iframe
+                  src={embedUrl}
+                  title="Vista previa de YouTube"
+                  className="h-full w-full"
+                  allowFullScreen
+                />
+              </div>
+            )}
+          </div>
+        )
+      })}
 
       {sources.length === 0 && (
         <p className="text-xs text-gray-500 dark:text-gray-400">Agregá al menos una fuente.</p>
