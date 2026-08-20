@@ -1,4 +1,8 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent } from 'react'
+import { HashtagsService } from '../../services/HashtagsService'
+import type { Hashtag } from '../../models'
+
+const SUGGESTIONS_DEBOUNCE_MS = 300
 
 interface HashtagInputProps {
   hashtags: string[]
@@ -7,13 +11,41 @@ interface HashtagInputProps {
 
 export function HashtagInput({ hashtags, onChange }: HashtagInputProps) {
   const [draft, setDraft] = useState('')
+  const [suggestions, setSuggestions] = useState<Hashtag[]>([])
+
+  useEffect(() => {
+    const term = draft.trim()
+    if (!term) {
+      setSuggestions([])
+      return
+    }
+
+    let cancelled = false
+    const timer = setTimeout(() => {
+      HashtagsService.list(term)
+        .then(({ hashtags: results }) => {
+          if (!cancelled) setSuggestions(results.filter((h) => !hashtags.includes(h.name)))
+        })
+        .catch(() => {
+          if (!cancelled) setSuggestions([])
+        })
+    }, SUGGESTIONS_DEBOUNCE_MS)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [draft, hashtags])
+
+  function addHashtag(value: string) {
+    setDraft('')
+    setSuggestions([])
+    if (!value || hashtags.includes(value)) return
+    onChange([...hashtags, value])
+  }
 
   function commitDraft() {
-    const value = draft.trim().replace(/^#/, '')
-    setDraft('')
-    if (!value) return
-    if (hashtags.includes(value)) return
-    onChange([...hashtags, value])
+    addHashtag(draft.trim().replace(/^#/, ''))
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
@@ -54,16 +86,36 @@ export function HashtagInput({ hashtags, onChange }: HashtagInputProps) {
         </div>
       )}
 
-      <input
-        id="hashtags"
-        type="text"
-        placeholder="Escribí y presioná Enter o coma"
-        value={draft}
-        onChange={(e) => setDraft(e.target.value)}
-        onKeyDown={handleKeyDown}
-        onBlur={commitDraft}
-        className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-      />
+      <div className="relative">
+        <input
+          id="hashtags"
+          type="text"
+          placeholder="Escribí y presioná Enter o coma"
+          autoComplete="off"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={commitDraft}
+          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+        />
+
+        {suggestions.length > 0 && (
+          <ul className="absolute z-10 mt-1 w-full rounded-lg border border-gray-200 bg-white shadow-sm dark:border-gray-700 dark:bg-gray-900">
+            {suggestions.map((suggestion) => (
+              <li key={suggestion.id}>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => addHashtag(suggestion.name)}
+                  className="block w-full px-3 py-1.5 text-left text-sm hover:bg-fuchsia-50 dark:hover:bg-fuchsia-950/50"
+                >
+                  #{suggestion.name}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   )
 }
