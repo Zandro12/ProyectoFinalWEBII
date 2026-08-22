@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import type { PoliticalView } from '../models'
+import { ViewsService } from '../services/ViewsService'
 import { useAuth } from '../hooks/useAuth'
 import { formatDate } from '../utils/formatDate'
 
@@ -18,9 +20,35 @@ const ROLE_LABEL: Record<string, string> = {
 }
 
 export function Perfil() {
-  const { user, logout } = useAuth()
+  const { user, token, logout } = useAuth()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<Tab>('datos')
+
+  const [myViews, setMyViews] = useState<PoliticalView[] | null>(null)
+  const [myViewsLoading, setMyViewsLoading] = useState(false)
+  const [myViewsError, setMyViewsError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (activeTab !== 'publicaciones' || myViews !== null || !token) return
+    let cancelled = false
+    setMyViewsLoading(true)
+    setMyViewsError(null)
+
+    ViewsService.list({ autor: 'me' }, token)
+      .then((result) => {
+        if (!cancelled) setMyViews(result.views)
+      })
+      .catch(() => {
+        if (!cancelled) setMyViewsError('No se pudieron cargar tus publicaciones. Intentá de nuevo.')
+      })
+      .finally(() => {
+        if (!cancelled) setMyViewsLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [activeTab, myViews, token])
 
   function handleLogout() {
     logout()
@@ -78,7 +106,66 @@ export function Perfil() {
           </button>
         </div>
       )}
-      {activeTab === 'publicaciones' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
+      {activeTab === 'publicaciones' && (
+        <div>
+          {myViewsLoading && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">Cargando tus publicaciones…</p>
+          )}
+
+          {myViewsError && (
+            <p
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+            >
+              {myViewsError}
+            </p>
+          )}
+
+          {!myViewsLoading && !myViewsError && myViews && myViews.length === 0 && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no publicaste nada.</p>
+          )}
+
+          {!myViewsLoading && !myViewsError && myViews && myViews.length > 0 && (
+            <ul className="flex flex-col gap-3">
+              {myViews.map((view) => {
+                const title = view.sides.find((s) => s.type === 'SIDE')?.title ?? '(sin título)'
+                return (
+                  <li
+                    key={view.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 p-4 dark:border-gray-800"
+                  >
+                    <div>
+                      <p className="font-medium">{title}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        {view.category.name} · {formatDate(view.createdAt)}
+                      </p>
+                      {view.status === 'UNPUBLISHED' && (
+                        <p className="mt-1 text-xs font-medium text-red-600 dark:text-red-400">
+                          Despublicada por moderación
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex shrink-0 gap-3 text-sm">
+                      <Link
+                        to={`/views/${view.id}`}
+                        className="font-medium text-fuchsia-600 hover:underline dark:text-fuchsia-400"
+                      >
+                        Ver detalle
+                      </Link>
+                      <Link
+                        to={`/views/${view.id}/edit`}
+                        className="font-medium text-fuchsia-600 hover:underline dark:text-fuchsia-400"
+                      >
+                        Editar
+                      </Link>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+      )}
       {activeTab === 'favoritos' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
       {activeTab === 'historial' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
     </div>
