@@ -1,4 +1,7 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
+import { formatDate } from '../utils/formatDate'
 
 type Tab = 'datos' | 'publicaciones' | 'favoritos' | 'historial'
 
@@ -9,8 +12,20 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'historial', label: 'Historial' },
 ]
 
+const ROLE_LABEL: Record<string, string> = {
+  USER: 'Usuario',
+  SUPERADMIN: 'Superadmin',
+}
+
 export function Perfil() {
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<Tab>('datos')
+
+  function handleLogout() {
+    logout()
+    navigate('/')
+  }
 
   return (
     <div>
@@ -33,7 +48,36 @@ export function Perfil() {
         ))}
       </div>
 
-      {activeTab === 'datos' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
+      {activeTab === 'datos' && user && (
+        <div className="max-w-sm rounded-xl border border-gray-200 p-5 dark:border-gray-800">
+          <dl className="flex flex-col gap-3 text-sm">
+            <div>
+              <dt className="text-gray-500 dark:text-gray-400">Nombre</dt>
+              <dd className="font-medium">{user.name}</dd>
+            </div>
+            <div>
+              <dt className="text-gray-500 dark:text-gray-400">Correo</dt>
+              <dd className="font-medium">{user.email}</dd>
+            </div>
+            <div>
+              <dt className="text-gray-500 dark:text-gray-400">Rol</dt>
+              <dd className="font-medium">{ROLE_LABEL[user.role] ?? user.role}</dd>
+            </div>
+            <div>
+              <dt className="text-gray-500 dark:text-gray-400">Registrado desde</dt>
+              <dd className="font-medium">{formatDate(user.createdAt)}</dd>
+            </div>
+          </dl>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="mt-5 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950/50"
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      )}
       {activeTab === 'publicaciones' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
       {activeTab === 'favoritos' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
       {activeTab === 'historial' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
