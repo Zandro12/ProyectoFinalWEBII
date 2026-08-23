@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { PoliticalView } from '../models'
 import { ViewsService } from '../services/ViewsService'
+import { FavoritesService } from '../services/FavoritesService'
+import { CacheService } from '../services/CacheService'
+import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
 import { formatDate } from '../utils/formatDate'
 
@@ -49,6 +52,62 @@ export function Perfil() {
       cancelled = true
     }
   }, [activeTab, myViews, token])
+
+  const [favoriteViews, setFavoriteViews] = useState<PoliticalView[] | null>(null)
+  const [favoritesLoading, setFavoritesLoading] = useState(false)
+  const [favoritesError, setFavoritesError] = useState<string | null>(null)
+  const [removingId, setRemovingId] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (activeTab !== 'favoritos' || favoriteViews !== null || !token) return
+    let cancelled = false
+    setFavoritesLoading(true)
+    setFavoritesError(null)
+
+    FavoritesService.listIds(token)
+      .then(({ favorites: ids }) => {
+        CacheService.write(CACHE_KEYS.FAVORITES, ids)
+        return Promise.allSettled(ids.map((id) => ViewsService.getById(id, token)))
+      })
+      .then((results) => {
+        if (cancelled) return
+        const views = results
+          .filter((r): r is PromiseFulfilledResult<{ view: PoliticalView }> => r.status === 'fulfilled')
+          .map((r) => r.value.view)
+        setFavoriteViews(views)
+      })
+      .catch(() => {
+        if (!cancelled) setFavoritesError('No se pudieron cargar tus favoritos. Intentá de nuevo.')
+      })
+      .finally(() => {
+        if (!cancelled) setFavoritesLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [activeTab, favoriteViews, token])
+
+  async function handleRemoveFavorite(view: PoliticalView) {
+    if (!token || removingId) return
+    setRemovingId(view.id)
+    setFavoritesError(null)
+    try {
+      await FavoritesService.remove(view.id, token)
+      setFavoriteViews((prev) => {
+        const next = (prev ?? []).filter((v) => v.id !== view.id)
+        CacheService.write(
+          CACHE_KEYS.FAVORITES,
+          next.map((v) => v.id),
+        )
+        return next
+      })
+    } catch {
+      setFavoritesError('No se pudo quitar de favoritos. Intentá de nuevo.')
+    } finally {
+      setRemovingId(null)
+    }
+  }
 
   function handleLogout() {
     logout()
@@ -166,7 +225,56 @@ export function Perfil() {
           )}
         </div>
       )}
-      {activeTab === 'favoritos' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
+      {activeTab === 'favoritos' && (
+        <div>
+          {favoritesLoading && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">Cargando tus favoritos…</p>
+          )}
+
+          {favoritesError && (
+            <p
+              role="alert"
+              className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+            >
+              {favoritesError}
+            </p>
+          )}
+
+          {!favoritesLoading && favoriteViews && favoriteViews.length === 0 && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no tenés publicaciones favoritas.</p>
+          )}
+
+          {!favoritesLoading && favoriteViews && favoriteViews.length > 0 && (
+            <ul className="flex flex-col gap-3">
+              {favoriteViews.map((view) => {
+                const title = view.sides.find((s) => s.type === 'SIDE')?.title ?? '(sin título)'
+                return (
+                  <li
+                    key={view.id}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-gray-200 p-4 dark:border-gray-800"
+                  >
+                    <Link to={`/views/${view.id}`} className="min-w-0">
+                      <p className="truncate font-medium hover:underline">{title}</p>
+                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                        {view.category.name} · por {view.author.name}
+                      </p>
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveFavorite(view)}
+                      disabled={removingId === view.id}
+                      aria-label={`Quitar "${title}" de favoritos`}
+                      className="shrink-0 text-sm font-medium text-fuchsia-600 hover:underline disabled:opacity-50 dark:text-fuchsia-400"
+                    >
+                      {removingId === view.id ? 'Quitando…' : '♥ Quitar de favoritos'}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+      )}
       {activeTab === 'historial' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
     </div>
   )
