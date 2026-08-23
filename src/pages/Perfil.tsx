@@ -10,6 +10,13 @@ import { formatDate } from '../utils/formatDate'
 
 type Tab = 'datos' | 'publicaciones' | 'favoritos' | 'historial'
 
+interface HistoryEntry {
+  id: string
+  titulo: string
+  categoria: string
+  fechaVista: string
+}
+
 const TABS: { key: Tab; label: string }[] = [
   { key: 'datos', label: 'Datos' },
   { key: 'publicaciones', label: 'Mis Publicaciones' },
@@ -107,6 +114,15 @@ export function Perfil() {
     } finally {
       setRemovingId(null)
     }
+  }
+
+  const [history, setHistory] = useState<HistoryEntry[]>(
+    () => CacheService.read<HistoryEntry[]>(CACHE_KEYS.HISTORY) ?? [],
+  )
+
+  function handleClearHistory() {
+    CacheService.remove(CACHE_KEYS.HISTORY)
+    setHistory([])
   }
 
   function handleLogout() {
@@ -275,7 +291,41 @@ export function Perfil() {
           )}
         </div>
       )}
-      {activeTab === 'historial' && <p className="text-sm text-gray-500 dark:text-gray-400">Próximamente…</p>}
+      {activeTab === 'historial' && (
+        <div>
+          {history.length === 0 && (
+            <p className="text-sm text-gray-500 dark:text-gray-400">Todavía no visitaste ninguna publicación.</p>
+          )}
+
+          {history.length > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={handleClearHistory}
+                className="mb-4 text-sm font-medium text-red-600 hover:underline dark:text-red-400"
+              >
+                Limpiar historial
+              </button>
+
+              <ul className="flex flex-col gap-3">
+                {history.map((entry) => (
+                  <li
+                    key={`${entry.id}-${entry.fechaVista}`}
+                    className="rounded-xl border border-gray-200 p-4 dark:border-gray-800"
+                  >
+                    <Link to={`/views/${entry.id}`} className="font-medium hover:underline">
+                      {entry.titulo}
+                    </Link>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                      {entry.categoria} · visto el {formatDate(entry.fechaVista)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }
