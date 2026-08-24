@@ -9,6 +9,8 @@ import { Detalle } from './pages/Detalle'
 import { Categoria } from './pages/Categoria'
 import { Busqueda } from './pages/Busqueda'
 import { Publicar } from './pages/Publicar'
+import { Perfil } from './pages/Perfil'
+import { Autor } from './pages/Autor'
 import { Login } from './pages/Login'
 import { Register } from './pages/Register'
 import { Activate } from './pages/Activate'
@@ -26,9 +28,11 @@ function App() {
             <Route path="views/:id" element={<Detalle />} />
             <Route path="categories/:id" element={<Categoria />} />
             <Route path="search" element={<Busqueda />} />
+            <Route path="authors/:id" element={<Autor />} />
             <Route element={<ProtectedRoute />}>
               <Route path="views/new" element={<Publicar />} />
               <Route path="views/:id/edit" element={<Publicar />} />
+              <Route path="profile" element={<Perfil />} />
             </Route>
             <Route element={<GuestRoute />}>
               <Route path="login" element={<Login />} />
