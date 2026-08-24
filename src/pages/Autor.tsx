@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom'
 import type { Author, PoliticalView } from '../models'
 import { AuthorsService } from '../services/AuthorsService'
 import { ViewsService } from '../services/ViewsService'
+import { ApiClientError } from '../services/ApiClientError'
 import { useAuth } from '../hooks/useAuth'
 import { formatDate } from '../utils/formatDate'
 import { ViewCard } from '../components/cards/ViewCard'
@@ -28,8 +29,13 @@ export function Autor() {
         setAuthor(authorResult.author)
         setViews(viewsResult.views)
       })
-      .catch(() => {
-        if (!cancelled) setError('No se pudo cargar este perfil de autor.')
+      .catch((err) => {
+        if (cancelled) return
+        if (err instanceof ApiClientError && err.status === 404) {
+          setError('Este autor no existe o fue eliminado.')
+        } else {
+          setError('No se pudo cargar este perfil de autor. Intentá de nuevo.')
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
