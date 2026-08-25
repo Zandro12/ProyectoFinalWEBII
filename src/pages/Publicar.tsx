@@ -4,12 +4,27 @@ import type { Category, CreateSourceInput } from '../models'
 import { CategoriesService } from '../services/CategoriesService'
 import { ViewsService } from '../services/ViewsService'
 import { ApiClientError } from '../services/ApiClientError'
+import { CacheService } from '../services/CacheService'
+import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
 import { SideFormSection, MIN_DESCRIPTION_LENGTH } from '../components/forms/SideFormSection'
 import { HashtagInput } from '../components/forms/HashtagInput'
 import type { CreateSideInput } from '../models'
 
 const TITLE_MAX_LENGTH = 120
+const DRAFT_SAVE_DEBOUNCE_MS = 500
+
+interface Draft {
+  title: string
+  categoryId: string
+  hashtags: string[]
+  sideTitle: string
+  sideDescription: string
+  sideSources: CreateSourceInput[]
+  counterpartTitle: string
+  counterpartDescription: string
+  counterpartSources: CreateSourceInput[]
+}
 
 function publishErrorMessage(error: unknown): string {
   if (error instanceof ApiClientError) return error.message
@@ -55,6 +70,66 @@ export function Publicar() {
   const [hashtags, setHashtags] = useState<string[]>([])
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [pendingDraft, setPendingDraft] = useState<Draft | null>(null)
+
+  useEffect(() => {
+    if (isEditMode) return
+    const draft = CacheService.read<Draft>(CACHE_KEYS.DRAFT)
+    if (draft) setPendingDraft(draft)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    if (isEditMode || pendingDraft || !isDirty()) return
+
+    const timer = setTimeout(() => {
+      const draft: Draft = {
+        title,
+        categoryId,
+        hashtags,
+        sideTitle,
+        sideDescription,
+        sideSources,
+        counterpartTitle,
+        counterpartDescription,
+        counterpartSources,
+      }
+      CacheService.write(CACHE_KEYS.DRAFT, draft)
+    }, DRAFT_SAVE_DEBOUNCE_MS)
+
+    return () => clearTimeout(timer)
+  }, [
+    isEditMode,
+    pendingDraft,
+    title,
+    categoryId,
+    hashtags,
+    sideTitle,
+    sideDescription,
+    sideSources,
+    counterpartTitle,
+    counterpartDescription,
+    counterpartSources,
+  ])
+
+  function restoreDraft() {
+    if (!pendingDraft) return
+    setTitle(pendingDraft.title)
+    setCategoryId(pendingDraft.categoryId)
+    setHashtags(pendingDraft.hashtags)
+    setSideTitle(pendingDraft.sideTitle)
+    setSideDescription(pendingDraft.sideDescription)
+    setSideSources(pendingDraft.sideSources)
+    setCounterpartTitle(pendingDraft.counterpartTitle)
+    setCounterpartDescription(pendingDraft.counterpartDescription)
+    setCounterpartSources(pendingDraft.counterpartSources)
+    setPendingDraft(null)
+  }
+
+  function discardDraft() {
+    CacheService.remove(CACHE_KEYS.DRAFT)
+    setPendingDraft(null)
+  }
 
   useEffect(() => {
     CategoriesService.list()
@@ -126,6 +201,7 @@ export function Publicar() {
       const { view } = isEditMode && id
         ? await ViewsService.update(id, input, token)
         : await ViewsService.create(input, token)
+      if (!isEditMode) CacheService.remove(CACHE_KEYS.DRAFT)
       navigate(`/views/${view.id}`)
     } catch (err) {
       setError(publishErrorMessage(err))
@@ -167,6 +243,23 @@ export function Publicar() {
   return (
     <div className="mx-auto max-w-2xl">
       <h1 className="mb-6 text-2xl font-semibold">{isEditMode ? 'Editar publicación' : 'Nueva publicación'}</h1>
+
+      {pendingDraft && (
+        <div
+          role="status"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-sm text-blue-800 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300"
+        >
+          <span>Tenés un borrador guardado de una publicación sin terminar.</span>
+          <div className="flex gap-3">
+            <button type="button" onClick={restoreDraft} className="font-medium underline">
+              Restaurar borrador
+            </button>
+            <button type="button" onClick={discardDraft} className="font-medium underline">
+              Descartar
+            </button>
+          </div>
+        </div>
+      )}
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
         <div className="flex flex-col gap-1.5">
