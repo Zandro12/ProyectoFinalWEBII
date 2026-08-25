@@ -167,7 +167,7 @@ export function Detalle() {
           <Link to="/login" state={{ from: `/views/${view.id}` }} className="font-medium underline">
             iniciar sesión
           </Link>{' '}
-          para reaccionar (👍/👎) a esta publicación.
+          para reaccionar (<span aria-hidden="true">👍/👎</span>) a esta publicación.
         </p>
       )}
 

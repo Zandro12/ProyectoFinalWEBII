@@ -48,26 +48,28 @@ export function SidePanel({ side, label, accent, canReact, submitting, onReact }
           disabled={!canReact || submitting}
           onClick={() => onReact('like')}
           aria-pressed={side.myReaction === 'LIKE'}
+          aria-label={`Me gusta la ${label.toLowerCase()} — ${side.likeCount}`}
           className={`rounded-lg border px-3 py-1.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
             side.myReaction === 'LIKE'
               ? 'border-fuchsia-500 bg-fuchsia-50 dark:bg-fuchsia-950/50'
               : 'border-gray-300 dark:border-gray-700'
           }`}
         >
-          👍 {side.likeCount}
+          <span aria-hidden="true">👍</span> {side.likeCount}
         </button>
         <button
           type="button"
           disabled={!canReact || submitting}
           onClick={() => onReact('dislike')}
           aria-pressed={side.myReaction === 'DISLIKE'}
+          aria-label={`No me gusta la ${label.toLowerCase()} — ${side.dislikeCount}`}
           className={`rounded-lg border px-3 py-1.5 text-sm transition disabled:cursor-not-allowed disabled:opacity-40 ${
             side.myReaction === 'DISLIKE'
               ? 'border-gray-500 bg-gray-100 dark:bg-gray-800'
               : 'border-gray-300 dark:border-gray-700'
           }`}
         >
-          👎 {side.dislikeCount}
+          <span aria-hidden="true">👎</span> {side.dislikeCount}
         </button>
       </div>
     </div>

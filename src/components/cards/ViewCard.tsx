@@ -17,7 +17,7 @@ export function ViewCard({ view }: { view: PoliticalView }) {
       onKeyDown={(e) => {
         if (e.key === 'Enter') navigate(`/views/${view.id}`)
       }}
-      className="block cursor-pointer rounded-xl border border-gray-200 bg-white p-4 transition hover:border-fuchsia-300 hover:shadow-sm dark:border-gray-800 dark:bg-gray-900/60 dark:hover:border-fuchsia-800"
+      className="block cursor-pointer rounded-xl border border-gray-200 bg-white p-4 transition hover:border-fuchsia-300 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 dark:border-gray-800 dark:bg-gray-900/60 dark:hover:border-fuchsia-800"
     >
       <div className="mb-3 flex items-center justify-between gap-2 text-xs">
         <span className="rounded-full bg-fuchsia-100 px-2.5 py-1 font-medium text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">
@@ -70,7 +70,8 @@ export function ViewCard({ view }: { view: PoliticalView }) {
           </Link>
         </span>
         <span>
-          👍 {view.totalLikes} · 👎 {view.totalDislikes} · 💬 {view._count.threads}
+          <span aria-hidden="true">👍</span> {view.totalLikes} · <span aria-hidden="true">👎</span>{' '}
+          {view.totalDislikes} · <span aria-hidden="true">💬</span> {view._count.threads}
         </span>
       </div>
     </div>
