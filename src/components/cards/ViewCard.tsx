@@ -1,9 +1,11 @@
 import { Link, useNavigate } from 'react-router-dom'
 import type { PoliticalView } from '../../models'
 import { formatDate } from '../../utils/formatDate'
+import { useFavorite } from '../../hooks/useFavorite'
 
 export function ViewCard({ view }: { view: PoliticalView }) {
   const navigate = useNavigate()
+  const { isFavorite, toggle, submitting, canFavorite } = useFavorite(view.id, view.isFavorite)
   const side = view.sides.find((s) => s.type === 'SIDE')
   const counterpart = view.sides.find((s) => s.type === 'COUNTERPART')
 
@@ -21,7 +23,24 @@ export function ViewCard({ view }: { view: PoliticalView }) {
         <span className="rounded-full bg-fuchsia-100 px-2.5 py-1 font-medium text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">
           {view.category.name}
         </span>
-        <span className="text-gray-500 dark:text-gray-400">{formatDate(view.createdAt)}</span>
+        <div className="flex items-center gap-2">
+          <span className="text-gray-500 dark:text-gray-400">{formatDate(view.createdAt)}</span>
+          {canFavorite && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                toggle()
+              }}
+              disabled={submitting}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+              className="text-base leading-none disabled:opacity-50"
+            >
+              <span aria-hidden="true">{isFavorite ? '❤️' : '🤍'}</span>
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
