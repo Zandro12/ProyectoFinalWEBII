@@ -5,6 +5,7 @@ import { ViewsService } from '../services/ViewsService'
 import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
+import { useFavorite } from '../hooks/useFavorite'
 import { SidePanel } from '../components/cards/SidePanel'
 import { formatDate } from '../utils/formatDate'
 
@@ -33,6 +34,10 @@ export function Detalle() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [reactingSide, setReactingSide] = useState<'a' | 'b' | null>(null)
+  const { isFavorite, toggle: toggleFavorite, submitting: favoriteSubmitting, canFavorite } = useFavorite(
+    view?.id ?? '',
+    view?.isFavorite ?? false,
+  )
 
   useEffect(() => {
     if (!id) return
@@ -111,14 +116,28 @@ export function Detalle() {
           ← Volver al tablero
         </Link>
 
-        {user?.id === view.authorId && (
-          <Link
-            to={`/views/${view.id}/edit`}
-            className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-700"
-          >
-            Editar
-          </Link>
-        )}
+        <div className="flex items-center gap-3">
+          {canFavorite && (
+            <button
+              type="button"
+              onClick={toggleFavorite}
+              disabled={favoriteSubmitting}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? 'Quitar de favoritos' : 'Guardar en favoritos'}
+              className="text-lg leading-none disabled:opacity-50"
+            >
+              <span aria-hidden="true">{isFavorite ? '❤️' : '🤍'}</span>
+            </button>
+          )}
+          {user?.id === view.authorId && (
+            <Link
+              to={`/views/${view.id}/edit`}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm dark:border-gray-700"
+            >
+              Editar
+            </Link>
+          )}
+        </div>
       </div>
 
       <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
