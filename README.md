@@ -13,36 +13,12 @@ usuarios, categorías y publicaciones.
 La app consume un **REST API con JWT ya construido** (`doscarasapi`), que no
 se modifica desde este repositorio.
 
-## Equipo
-
-Alejandro Gómez, Douglas Ordoñez, Anthony Campos. Ver
-[docs/PLAN-EQUIPO.md](docs/PLAN-EQUIPO.md) para la repartición de trabajo y
-el calendario de bloques.
-
 ## Stack
 
 - React 19 + TypeScript estricto (sin `any` sin justificar)
 - Vite 8
 - Tailwind CSS v4
 - oxlint
-
-## Cómo correrlo
-
-```bash
-npm install
-cp .env.example .env   # y ajustar VITE_API_URL si hace falta
-npm run dev
-```
-
-Requiere `doscarasapi` corriendo por separado (por defecto en
-`http://localhost:3000`).
-
-## Scripts
-
-- `npm run dev` — servidor de desarrollo
-- `npm run build` — build de producción (`tsc -b && vite build`)
-- `npm run lint` — oxlint
-- `npm run preview` — sirve el build de producción localmente
 
 ## Estructura
 
