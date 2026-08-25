@@ -1,8 +1,10 @@
-import { useCallback, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useNavigate } from 'react-router-dom'
 import type { LoginInput, User } from '../models'
 import { AuthService } from '../services/AuthService'
 import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
+import { setUnauthorizedHandler } from '../services/httpClient'
 import { AuthContext, type AuthContextValue } from './auth-context'
 
 interface AuthSession {
@@ -11,6 +13,7 @@ interface AuthSession {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const navigate = useNavigate()
   const [session, setSession] = useState<AuthSession | null>(() =>
     CacheService.read<AuthSession>(CACHE_KEYS.AUTH),
   )
@@ -19,6 +22,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     CacheService.remove(CACHE_KEYS.AUTH)
     setSession(null)
   }, [])
+
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      CacheService.remove(CACHE_KEYS.AUTH)
+      setSession(null)
+      navigate('/login', { replace: true })
+    })
+    return () => setUnauthorizedHandler(null)
+  }, [navigate])
 
   const login = useCallback(async (input: LoginInput) => {
     const { token, user } = await AuthService.login(input)
