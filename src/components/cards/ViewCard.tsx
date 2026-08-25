@@ -1,15 +1,21 @@
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import type { PoliticalView } from '../../models'
 import { formatDate } from '../../utils/formatDate'
 
 export function ViewCard({ view }: { view: PoliticalView }) {
+  const navigate = useNavigate()
   const side = view.sides.find((s) => s.type === 'SIDE')
   const counterpart = view.sides.find((s) => s.type === 'COUNTERPART')
 
   return (
-    <Link
-      to={`/views/${view.id}`}
-      className="block rounded-xl border border-gray-200 bg-white p-4 transition hover:border-fuchsia-300 hover:shadow-sm dark:border-gray-800 dark:bg-gray-900/60 dark:hover:border-fuchsia-800"
+    <div
+      role="link"
+      tabIndex={0}
+      onClick={() => navigate(`/views/${view.id}`)}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter') navigate(`/views/${view.id}`)
+      }}
+      className="block cursor-pointer rounded-xl border border-gray-200 bg-white p-4 transition hover:border-fuchsia-300 hover:shadow-sm dark:border-gray-800 dark:bg-gray-900/60 dark:hover:border-fuchsia-800"
     >
       <div className="mb-3 flex items-center justify-between gap-2 text-xs">
         <span className="rounded-full bg-fuchsia-100 px-2.5 py-1 font-medium text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">
@@ -34,11 +40,20 @@ export function ViewCard({ view }: { view: PoliticalView }) {
       </div>
 
       <div className="mt-3 flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
-        <span>por {view.author.name}</span>
+        <span>
+          por{' '}
+          <Link
+            to={`/authors/${view.author.id}`}
+            onClick={(e) => e.stopPropagation()}
+            className="hover:underline"
+          >
+            {view.author.name}
+          </Link>
+        </span>
         <span>
           👍 {view.totalLikes} · 👎 {view.totalDislikes} · 💬 {view._count.threads}
         </span>
       </div>
-    </Link>
+    </div>
   )
 }

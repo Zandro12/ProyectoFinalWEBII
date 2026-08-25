@@ -126,7 +126,11 @@ export function Detalle() {
           {view.category.name}
         </span>
         <span className="text-gray-500 dark:text-gray-400">
-          por {view.author.name} · {formatDate(view.createdAt)}
+          por{' '}
+          <Link to={`/authors/${view.author.id}`} className="font-medium hover:underline">
+            {view.author.name}
+          </Link>{' '}
+          · {formatDate(view.createdAt)}
         </span>
       </div>
 
