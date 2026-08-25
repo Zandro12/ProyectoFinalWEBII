@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react
 import { useNavigate } from 'react-router-dom'
 import type { LoginInput, User } from '../models'
 import { AuthService } from '../services/AuthService'
+import { FavoritesService } from '../services/FavoritesService'
 import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
 import { setUnauthorizedHandler } from '../services/httpClient'
@@ -20,6 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(() => {
     CacheService.remove(CACHE_KEYS.AUTH)
+    CacheService.remove(CACHE_KEYS.FAVORITES)
     setSession(null)
   }, [])
 
@@ -37,6 +39,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const nextSession: AuthSession = { token, user }
     CacheService.write(CACHE_KEYS.AUTH, nextSession)
     setSession(nextSession)
+
+    try {
+      const { favorites } = await FavoritesService.listIds(token)
+      CacheService.write(CACHE_KEYS.FAVORITES, favorites)
+    } catch {
+      // Si falla, el estado de favoritos se sincroniza igual la primera
+      // vez que el usuario interactue con un corazon.
+    }
   }, [])
 
   const value = useMemo<AuthContextValue>(
