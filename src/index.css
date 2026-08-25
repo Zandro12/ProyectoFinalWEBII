@@ -1,7 +1,17 @@
 @import "tailwindcss";
 
+/* dark: pasa a depender de la clase .dark en <html> en vez de
+   prefers-color-scheme, para que el toggle manual de tema mande. El valor
+   inicial (respetando el sistema si el usuario nunca eligio) se aplica en
+   index.html antes de pintar, para evitar FOUC. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
 }
 
 body {
