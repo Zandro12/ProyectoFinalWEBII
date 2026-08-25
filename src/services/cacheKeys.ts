@@ -1,6 +1,6 @@
-// Cada modulo agrega su propia clave aca a medida que se construye
-// (por ahora solo falta _draft). Ninguna otra parte del codigo debe
-// escribir un string de localStorage a mano.
+// Cada modulo agrega su propia clave aca a medida que se construye.
+// Ninguna otra parte del codigo debe escribir un string de
+// localStorage a mano.
 export const CACHE_KEYS = {
   AUTH: 'lasdoscaras_auth',
   CATEGORIES: 'lasdoscaras_categories',
@@ -9,6 +9,7 @@ export const CACHE_KEYS = {
   HISTORY: 'lasdoscaras_history',
   FAVORITES: 'lasdoscaras_favorites',
   THEME: 'lasdoscaras_theme',
+  DRAFT: 'lasdoscaras_draft',
 } as const
 
 export const CACHE_TTL = {
