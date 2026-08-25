@@ -3,6 +3,16 @@ import { ApiClientError } from './ApiClientError'
 
 const API_URL = import.meta.env.VITE_API_URL
 
+let unauthorizedHandler: (() => void) | null = null
+
+// AuthProvider se suscribe con esto al montar. Cuando una llamada
+// autenticada (con token) responde 401, la sesion ya no es valida en el
+// servidor (expiro o se revoco): hay que cerrarla y mandar a /login sin que
+// cada pantalla tenga que chequear el status a mano.
+export function setUnauthorizedHandler(handler: (() => void) | null) {
+  unauthorizedHandler = handler
+}
+
 export interface RequestOptions {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   body?: unknown
@@ -36,6 +46,13 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
   const data = isJson ? await response.json() : undefined
 
   if (!response.ok) {
+    // Solo dispara el logout global si la llamada iba autenticada: un 401
+    // de /auth/login por credenciales invalidas nunca llevo token, asi que
+    // no debe confundirse con una sesion vencida.
+    if (response.status === 401 && token) {
+      unauthorizedHandler?.()
+    }
+
     const errorBody = data as ApiErrorBody | undefined
     throw new ApiClientError(
       response.status,

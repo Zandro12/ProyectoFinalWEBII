@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
+import { useTheme } from '../../hooks/useTheme'
 
 const SEARCH_DEBOUNCE_MS = 300
 
 export function Navbar() {
   const { isAuthenticated, user, logout } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -55,18 +57,30 @@ export function Navbar() {
           className="w-full max-w-xs rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
         />
 
-        {isAuthenticated ? (
-          <div className="flex items-center gap-4 text-sm">
-            <span>{user?.name}</span>
-            <button type="button" onClick={handleLogout} className="underline">
-              Cerrar sesión
-            </button>
-          </div>
-        ) : (
-          <Link to="/login" className="text-sm underline">
-            Iniciar sesión
-          </Link>
-        )}
+        <div className="flex items-center gap-4 text-sm">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            title={theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            className="rounded-lg border border-gray-300 px-2 py-1 dark:border-gray-700"
+          >
+            <span aria-hidden="true">{theme === 'dark' ? '☀️' : '🌙'}</span>
+          </button>
+
+          {isAuthenticated ? (
+            <>
+              <span>{user?.name}</span>
+              <button type="button" onClick={handleLogout} className="underline">
+                Cerrar sesión
+              </button>
+            </>
+          ) : (
+            <Link to="/login" className="underline">
+              Iniciar sesión
+            </Link>
+          )}
+        </div>
       </nav>
     </header>
   )
