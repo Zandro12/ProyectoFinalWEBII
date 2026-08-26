@@ -3,11 +3,13 @@ import type { Category } from '../../models'
 import { AdminCategoriesService } from '../../services/AdminCategoriesService'
 import { ApiClientError } from '../../services/ApiClientError'
 import { useAuth } from '../../hooks/useAuth'
+import { useToast } from '../../hooks/useToast'
 
 type FormState = { mode: 'create' } | { mode: 'edit'; category: Category }
 
 export function CategoriesPanel() {
   const { token } = useAuth()
+  const { showToast } = useToast()
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -16,17 +18,10 @@ export function CategoriesPanel() {
   const [name, setName] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!successMessage) return
-    const timer = setTimeout(() => setSuccessMessage(null), 3000)
-    return () => clearTimeout(timer)
-  }, [successMessage])
 
   useEffect(() => {
     if (!token) return
@@ -93,11 +88,11 @@ export function CategoriesPanel() {
       if (formState.mode === 'create') {
         const { category } = await AdminCategoriesService.create({ name: trimmedName }, token)
         setCategories((prev) => [...prev, category])
-        setSuccessMessage(`Categoría "${category.name}" creada.`)
+        showToast(`Categoría "${category.name}" creada.`, 'success')
       } else {
         const { category } = await AdminCategoriesService.update(formState.category.id, { name: trimmedName }, token)
         setCategories((prev) => prev.map((c) => (c.id === category.id ? category : c)))
-        setSuccessMessage(`Categoría "${category.name}" actualizada.`)
+        showToast(`Categoría "${category.name}" actualizada.`, 'success')
       }
       setFormState(null)
     } catch (err) {
@@ -125,7 +120,7 @@ export function CategoriesPanel() {
       setCategories((prev) =>
         prev.map((c) => (c.id === deleteTarget.id ? { ...c, deletedAt: new Date().toISOString() } : c)),
       )
-      setSuccessMessage(`Categoría "${deleteTarget.name}" eliminada.`)
+      showToast(`Categoría "${deleteTarget.name}" eliminada.`, 'success')
       setDeleteTarget(null)
     } catch (err) {
       if (err instanceof ApiClientError && err.status === 409) {
@@ -150,15 +145,6 @@ export function CategoriesPanel() {
           Nueva categoría
         </button>
       </div>
-
-      {successMessage && (
-        <p
-          role="status"
-          className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 dark:border-green-900 dark:bg-green-950/50 dark:text-green-400"
-        >
-          {successMessage}
-        </p>
-      )}
 
       {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Cargando categorías…</p>}
 

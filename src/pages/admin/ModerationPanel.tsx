@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import type { ListAdminViewsResponse, PoliticalView, ViewStatus } from '../../models'
 import { AdminViewsService } from '../../services/AdminViewsService'
 import { useAuth } from '../../hooks/useAuth'
+import { useToast } from '../../hooks/useToast'
 import { formatDate } from '../../utils/formatDate'
 
 const PAGE_SIZE = 10
@@ -21,6 +22,7 @@ type StatusFilter = 'ALL' | ViewStatus
 
 export function ModerationPanel() {
   const { token } = useAuth()
+  const { showToast } = useToast()
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<ListAdminViewsResponse | null>(null)
@@ -30,13 +32,6 @@ export function ModerationPanel() {
   const [confirmTarget, setConfirmTarget] = useState<PoliticalView | null>(null)
   const [actionLoading, setActionLoading] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!successMessage) return
-    const timer = setTimeout(() => setSuccessMessage(null), 3000)
-    return () => clearTimeout(timer)
-  }, [successMessage])
 
   useEffect(() => {
     if (!token) return
@@ -85,8 +80,9 @@ export function ModerationPanel() {
           ? { ...prev, views: prev.views.map((v) => (v.id === updated.id ? { ...v, status: updated.status } : v)) }
           : prev,
       )
-      setSuccessMessage(
+      showToast(
         updated.status === 'UNPUBLISHED' ? 'Publicación despublicada.' : 'Publicación republicada.',
+        'success',
       )
       setConfirmTarget(null)
     } catch {
@@ -99,15 +95,6 @@ export function ModerationPanel() {
   return (
     <div>
       <h1 className="mb-6 text-2xl font-semibold">Moderación de contenido</h1>
-
-      {successMessage && (
-        <p
-          role="status"
-          className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 dark:border-green-900 dark:bg-green-950/50 dark:text-green-400"
-        >
-          {successMessage}
-        </p>
-      )}
 
       <select
         aria-label="Filtrar por estado"

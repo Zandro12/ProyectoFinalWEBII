@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ListAdminUsersResponse, User } from '../../models'
 import { AdminUsersService } from '../../services/AdminUsersService'
 import { useAuth } from '../../hooks/useAuth'
+import { useToast } from '../../hooks/useToast'
 import { formatDate } from '../../utils/formatDate'
 
 const PAGE_SIZE = 10
@@ -20,6 +21,7 @@ const STATUS_BADGE: Record<string, string> = {
 
 export function UsersPanel() {
   const { token, user: currentUser } = useAuth()
+  const { showToast } = useToast()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [data, setData] = useState<ListAdminUsersResponse | null>(null)
@@ -29,13 +31,6 @@ export function UsersPanel() {
   const [confirmTarget, setConfirmTarget] = useState<User | null>(null)
   const [actionLoading, setActionLoading] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (!successMessage) return
-    const timer = setTimeout(() => setSuccessMessage(null), 3000)
-    return () => clearTimeout(timer)
-  }, [successMessage])
 
   useEffect(() => {
     if (!token) return
@@ -79,8 +74,9 @@ export function UsersPanel() {
       setData((prev) =>
         prev ? { ...prev, users: prev.users.map((u) => (u.id === updated.id ? updated : u)) } : prev,
       )
-      setSuccessMessage(
+      showToast(
         updated.status === 'SUSPENDED' ? `${updated.name} fue baneado.` : `${updated.name} fue reactivado.`,
+        'success',
       )
       setConfirmTarget(null)
     } catch {
@@ -105,15 +101,6 @@ export function UsersPanel() {
         }}
         className="mb-6 w-full max-w-sm rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
       />
-
-      {successMessage && (
-        <p
-          role="status"
-          className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-700 dark:border-green-900 dark:bg-green-950/50 dark:text-green-400"
-        >
-          {successMessage}
-        </p>
-      )}
 
       {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Cargando usuarios…</p>}
 
