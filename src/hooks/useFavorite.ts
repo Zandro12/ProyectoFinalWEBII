@@ -42,6 +42,10 @@ export function useFavorite(viewId: string, initialIsFavorite: boolean) {
         CacheService.write(CACHE_KEYS.FAVORITES, [...readFavoriteIds(), viewId])
       }
       setIsFavorite(!previous)
+      // Mismo mensaje de exito que ya usa Douglas en Perfil.tsx al quitar un
+      // favorito desde ahi, para que sea consistente sin importar desde
+      // donde se togglea.
+      showToast(previous ? 'Se quitó de tus favoritos.' : 'Se agregó a tus favoritos.', 'success')
     } catch {
       // El corazon no se mueve si el API rechaza la accion; el usuario
       // puede reintentar. Antes esto fallaba en silencio, sin avisar nada.
