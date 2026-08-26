@@ -8,7 +8,9 @@ import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
 import { useFavorite } from '../hooks/useFavorite'
+import { useToast } from '../hooks/useToast'
 import { SidePanel } from '../components/cards/SidePanel'
+import { ShareButton } from '../components/common/ShareButton'
 import { CommentThread } from '../components/cards/CommentThread'
 import { CommentForm } from '../components/forms/CommentForm'
 import { formatDate } from '../utils/formatDate'
@@ -32,12 +34,12 @@ function addToHistory(entry: HistoryEntry) {
 export function Detalle() {
   const { id } = useParams<{ id: string }>()
   const { token, user, isAuthenticated } = useAuth()
+  const { showToast } = useToast()
   const navigate = useNavigate()
 
   const [view, setView] = useState<PoliticalView | null>(null)
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [reactionError, setReactionError] = useState<string | null>(null)
   const [reactingSide, setReactingSide] = useState<'a' | 'b' | null>(null)
   const { isFavorite, toggle: toggleFavorite, submitting: favoriteSubmitting, canFavorite } = useFavorite(
     view?.id ?? '',
@@ -101,7 +103,6 @@ export function Detalle() {
     }
 
     setReactingSide(sideKey)
-    setReactionError(null)
     try {
       const result = await ViewsService.react(view.id, sideKey, type, token)
       setView((prev) => {
@@ -113,8 +114,9 @@ export function Detalle() {
         }
       })
     } catch (err) {
-      setReactionError(
+      showToast(
         err instanceof ApiClientError ? err.message : 'No se pudo registrar tu reacción. Intentá de nuevo.',
+        'error',
       )
     } finally {
       setReactingSide(null)
@@ -162,6 +164,7 @@ export function Detalle() {
         </Link>
 
         <div className="flex items-center gap-3">
+          <ShareButton viewId={view.id} title={side?.title ?? 'LasDosCaras'} className="text-lg leading-none" />
           {canFavorite && (
             <button
               type="button"
@@ -213,12 +216,6 @@ export function Detalle() {
             iniciar sesión
           </Link>{' '}
           para reaccionar (<span aria-hidden="true">👍/👎</span>) y comentar en esta publicación.
-        </p>
-      )}
-
-      {reactionError && (
-        <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
-          {reactionError}
         </p>
       )}
 

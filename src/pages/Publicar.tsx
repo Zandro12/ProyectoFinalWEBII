@@ -7,6 +7,7 @@ import { ApiClientError } from '../services/ApiClientError'
 import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
+import { useToast } from '../hooks/useToast'
 import { SideFormSection, MIN_DESCRIPTION_LENGTH } from '../components/forms/SideFormSection'
 import { HashtagInput } from '../components/forms/HashtagInput'
 import type { CreateSideInput } from '../models'
@@ -55,6 +56,7 @@ export function Publicar() {
   const { id } = useParams<{ id: string }>()
   const isEditMode = Boolean(id)
   const { token } = useAuth()
+  const { showToast } = useToast()
   const navigate = useNavigate()
   const [categories, setCategories] = useState<Category[]>([])
   const [loadingView, setLoadingView] = useState(isEditMode)
@@ -202,6 +204,7 @@ export function Publicar() {
         ? await ViewsService.update(id, input, token)
         : await ViewsService.create(input, token)
       if (!isEditMode) CacheService.remove(CACHE_KEYS.DRAFT)
+      showToast(isEditMode ? 'Cambios guardados.' : 'Publicación creada.', 'success')
       navigate(`/views/${view.id}`)
     } catch (err) {
       setError(publishErrorMessage(err))
