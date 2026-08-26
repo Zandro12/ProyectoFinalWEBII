@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import type { PoliticalView } from '../models'
+import type { PoliticalView, Thread } from '../models'
 import { ViewsService } from '../services/ViewsService'
+import { ThreadsService } from '../services/ThreadsService'
 import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
 import { useFavorite } from '../hooks/useFavorite'
 import { SidePanel } from '../components/cards/SidePanel'
+import { CommentThread } from '../components/cards/CommentThread'
+import { CommentForm } from '../components/forms/CommentForm'
 import { formatDate } from '../utils/formatDate'
 
 interface HistoryEntry {
@@ -39,6 +42,10 @@ export function Detalle() {
     view?.isFavorite ?? false,
   )
 
+  const [threads, setThreads] = useState<Thread[]>([])
+  const [threadsLoading, setThreadsLoading] = useState(true)
+  const [threadsError, setThreadsError] = useState<string | null>(null)
+
   useEffect(() => {
     if (!id) return
     let cancelled = false
@@ -68,6 +75,21 @@ export function Detalle() {
     }
   }, [id, token])
 
+  function refreshThreads() {
+    if (!id) return
+    setThreadsLoading(true)
+    setThreadsError(null)
+    ThreadsService.list(id)
+      .then(({ threads: loaded }) => setThreads(loaded))
+      .catch(() => setThreadsError('No se pudieron cargar los comentarios.'))
+      .finally(() => setThreadsLoading(false))
+  }
+
+  useEffect(() => {
+    refreshThreads()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id])
+
   async function handleReact(sideKey: 'a' | 'b', type: 'like' | 'dislike') {
     if (!view || reactingSide) return
 
@@ -92,6 +114,24 @@ export function Detalle() {
     } finally {
       setReactingSide(null)
     }
+  }
+
+  async function handleNewThread(input: { title?: string; content: string }) {
+    if (!view || !token) return
+    await ThreadsService.create(view.id, { title: input.title, content: input.content }, token)
+    refreshThreads()
+  }
+
+  async function handleNewComment(threadId: string, content: string) {
+    if (!view || !token) return
+    await ThreadsService.createComment(view.id, threadId, { content }, token)
+    refreshThreads()
+  }
+
+  async function handleReply(threadId: string, commentId: string, content: string) {
+    if (!view || !token) return
+    await ThreadsService.createComment(view.id, threadId, { content, parentId: commentId }, token)
+    refreshThreads()
   }
 
   if (loading) {
@@ -167,7 +207,7 @@ export function Detalle() {
           <Link to="/login" state={{ from: `/views/${view.id}` }} className="font-medium underline">
             iniciar sesión
           </Link>{' '}
-          para reaccionar (<span aria-hidden="true">👍/👎</span>) a esta publicación.
+          para reaccionar (<span aria-hidden="true">👍/👎</span>) y comentar en esta publicación.
         </p>
       )}
 
@@ -192,6 +232,50 @@ export function Detalle() {
             onReact={(type) => handleReact('b', type)}
           />
         )}
+      </div>
+
+      <div className="mt-8">
+        <h2 className="mb-3 text-lg font-semibold">Comentarios</h2>
+
+        {isAuthenticated && (
+          <div className="mb-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900/60">
+            <h3 className="mb-2 text-sm font-medium">Iniciar un nuevo hilo</h3>
+            <CommentForm
+              showTitle
+              placeholder="¿Qué querés discutir sobre esta publicación?"
+              submitLabel="Publicar hilo"
+              onSubmit={handleNewThread}
+            />
+          </div>
+        )}
+
+        {threadsLoading && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">Cargando comentarios…</p>
+        )}
+
+        {threadsError && (
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
+            {threadsError}
+          </p>
+        )}
+
+        {!threadsLoading && !threadsError && threads.length === 0 && (
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            Todavía no hay comentarios. Sé el primero en abrir un hilo.
+          </p>
+        )}
+
+        <div className="flex flex-col gap-4">
+          {threads.map((thread) => (
+            <CommentThread
+              key={thread.id}
+              thread={thread}
+              canComment={isAuthenticated}
+              onNewComment={(content) => handleNewComment(thread.id, content)}
+              onReply={(commentId, content) => handleReply(thread.id, commentId, content)}
+            />
+          ))}
+        </div>
       </div>
     </div>
   )
