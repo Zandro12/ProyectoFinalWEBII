@@ -20,6 +20,20 @@ export interface RequestOptions {
   headers?: Record<string, string>
 }
 
+const GET_RETRY_DELAY_MS = 500
+
+async function fetchOnce(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init)
+  } catch {
+    throw new ApiClientError(0, 'No se pudo conectar con el servidor. Verifica tu conexion.')
+  }
+}
+
+function wait(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, token, headers = {} } = options
 
@@ -31,15 +45,22 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
     finalHeaders.Authorization = `Bearer ${token}`
   }
 
+  const init: RequestInit = {
+    method,
+    headers: finalHeaders,
+    body: body !== undefined ? JSON.stringify(body) : undefined,
+  }
+  const url = `${API_URL}${path}`
+
   let response: Response
   try {
-    response = await fetch(`${API_URL}${path}`, {
-      method,
-      headers: finalHeaders,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
-    })
-  } catch {
-    throw new ApiClientError(0, 'No se pudo conectar con el servidor. Verifica tu conexion.')
+    response = await fetchOnce(url, init)
+  } catch (err) {
+    // Al menos un reintento automatico para GET fallidos por error de red,
+    // antes de mostrarle el error al usuario.
+    if (method !== 'GET') throw err
+    await wait(GET_RETRY_DELAY_MS)
+    response = await fetchOnce(url, init)
   }
 
   const isJson = response.headers.get('content-type')?.includes('application/json')
