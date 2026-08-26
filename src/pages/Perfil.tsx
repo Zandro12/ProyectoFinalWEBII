@@ -6,6 +6,7 @@ import { FavoritesService } from '../services/FavoritesService'
 import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
+import { useToast } from '../hooks/useToast'
 import { formatDate } from '../utils/formatDate'
 
 type Tab = 'datos' | 'publicaciones' | 'favoritos' | 'historial'
@@ -31,6 +32,7 @@ const ROLE_LABEL: Record<string, string> = {
 
 export function Perfil() {
   const { user, token, logout } = useAuth()
+  const { showToast } = useToast()
   const navigate = useNavigate()
   const [activeTab, setActiveTab] = useState<Tab>('datos')
 
@@ -98,7 +100,6 @@ export function Perfil() {
   async function handleRemoveFavorite(view: PoliticalView) {
     if (!token || removingId) return
     setRemovingId(view.id)
-    setFavoritesError(null)
     try {
       await FavoritesService.remove(view.id, token)
       setFavoriteViews((prev) => {
@@ -109,8 +110,9 @@ export function Perfil() {
         )
         return next
       })
+      showToast('Se quitó de tus favoritos.', 'success')
     } catch {
-      setFavoritesError('No se pudo quitar de favoritos. Intentá de nuevo.')
+      showToast('No se pudo quitar de favoritos. Intentá de nuevo.', 'error')
     } finally {
       setRemovingId(null)
     }
