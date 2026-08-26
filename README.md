@@ -1,7 +1,7 @@
 # LasDosCaras
 
 Proyecto Integrador Final del curso **Programación en Ambiente Web I (ISW-521)**,
-Universidad Técnica Nacional (UTN). Entrega: **26 de agosto de 2026**.
+Universidad Técnica Nacional (UTN). Entrega: **27 de agosto de 2026**.
 
 LasDosCaras es una SPA donde cada publicación presenta siempre **dos posturas
 enfrentadas** sobre un mismo tema (política, economía, cultura, etc.), cada
@@ -76,7 +76,6 @@ Cada carpeta tiene su propio `README.md` explicando qué va ahí.
 
 ## Capturas de pantalla
 
-_Pendiente: agregar capturas de las vistas principales (Tablero, Detalle de
-publicación, Login, Panel de Superadmin) una vez que el equipo tenga el
-backend corriendo con datos de prueba. Sin el API activo, las pantallas solo
-muestran estados de carga/error, que no representan bien la app._
+Pendiente: agregar capturas de las vistas principales (Tablero, Detalle de
+publicación, Login, Panel de Superadmin) una vez que estemos listo equipo tengampos el
+backend corriendo con datos de prueba. Sin el API activo no hacemos ninguna prueba real
