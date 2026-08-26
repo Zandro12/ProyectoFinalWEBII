@@ -9,6 +9,7 @@ import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
 import { useFavorite } from '../hooks/useFavorite'
 import { SidePanel } from '../components/cards/SidePanel'
+import { ShareButton } from '../components/common/ShareButton'
 import { CommentThread } from '../components/cards/CommentThread'
 import { CommentForm } from '../components/forms/CommentForm'
 import { formatDate } from '../utils/formatDate'
@@ -162,6 +163,7 @@ export function Detalle() {
         </Link>
 
         <div className="flex items-center gap-3">
+          <ShareButton viewId={view.id} title={side?.title ?? 'LasDosCaras'} className="text-lg leading-none" />
           {canFavorite && (
             <button
               type="button"
