@@ -13,12 +13,50 @@ usuarios, categorías y publicaciones.
 La app consume un **REST API con JWT ya construido** (`doscarasapi`), que no
 se modifica desde este repositorio.
 
+## Integrantes
+
+- Alejandro Gómez
+- Douglas Ordoñez
+- Anthony Campos
+
 ## Stack
 
 - React 19 + TypeScript estricto (sin `any` sin justificar)
 - Vite 8
 - Tailwind CSS v4
 - oxlint
+
+## Instalación y ejecución
+
+Este repositorio es solo el frontend. Para que la app funcione de verdad
+(login, publicaciones, etc.) también necesitás el backend `doscarasapi`
+corriendo con su base de datos — ver las instrucciones de ese repositorio
+(`doscarasapi/README.md`), o `docker compose up -d --build` desde esa
+carpeta, que levanta el API en `http://localhost:3000`.
+
+Con el backend arriba, para correr el frontend:
+
+```bash
+npm install
+cp .env.example .env   # ver la sección de Variables de entorno
+npm run dev             # http://localhost:5173
+```
+
+Otros comandos disponibles:
+
+```bash
+npm run build     # compila TypeScript y genera el build de produccion
+npm run lint       # corre oxlint
+npm run preview   # sirve el build de produccion localmente
+```
+
+## Variables de entorno
+
+Definidas en `.env.example` (copiar a `.env`, que no se sube al repositorio):
+
+| Variable | Descripción | Valor por defecto en desarrollo |
+|---|---|---|
+| `VITE_API_URL` | URL base del API de `doscarasapi`, con el prefijo `/api` incluido | `http://localhost:3000/api` |
 
 ## Estructura
 
@@ -35,3 +73,10 @@ src/
 ```
 
 Cada carpeta tiene su propio `README.md` explicando qué va ahí.
+
+## Capturas de pantalla
+
+_Pendiente: agregar capturas de las vistas principales (Tablero, Detalle de
+publicación, Login, Panel de Superadmin) una vez que el equipo tenga el
+backend corriendo con datos de prueba. Sin el API activo, las pantallas solo
+muestran estados de carga/error, que no representan bien la app._
