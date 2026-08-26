@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { PoliticalView } from '../../models'
 import { formatDate } from '../../utils/formatDate'
 import { useFavorite } from '../../hooks/useFavorite'
+import { ShareButton } from '../common/ShareButton'
 
 export function ViewCard({ view }: { view: PoliticalView }) {
   const navigate = useNavigate()
@@ -25,6 +26,11 @@ export function ViewCard({ view }: { view: PoliticalView }) {
         </span>
         <div className="flex items-center gap-2">
           <span className="text-gray-500 dark:text-gray-400">{formatDate(view.createdAt)}</span>
+          <ShareButton
+            viewId={view.id}
+            title={side?.title ?? 'LasDosCaras'}
+            stopPropagation
+          />
           {canFavorite && (
             <button
               type="button"
