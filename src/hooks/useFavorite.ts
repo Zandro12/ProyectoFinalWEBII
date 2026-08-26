@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from './useAuth'
+import { useToast } from './useToast'
 import { FavoritesService } from '../services/FavoritesService'
 import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
@@ -10,6 +11,7 @@ function readFavoriteIds(): string[] {
 
 export function useFavorite(viewId: string, initialIsFavorite: boolean) {
   const { token, isAuthenticated } = useAuth()
+  const { showToast } = useToast()
   const [isFavorite, setIsFavorite] = useState(initialIsFavorite)
   const [submitting, setSubmitting] = useState(false)
 
@@ -42,7 +44,11 @@ export function useFavorite(viewId: string, initialIsFavorite: boolean) {
       setIsFavorite(!previous)
     } catch {
       // El corazon no se mueve si el API rechaza la accion; el usuario
-      // puede reintentar.
+      // puede reintentar. Antes esto fallaba en silencio, sin avisar nada.
+      showToast(
+        previous ? 'No se pudo quitar de favoritos. Intentá de nuevo.' : 'No se pudo guardar en favoritos. Intentá de nuevo.',
+        'error',
+      )
     } finally {
       setSubmitting(false)
     }
