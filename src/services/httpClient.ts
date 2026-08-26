@@ -37,6 +37,14 @@ function wait(ms: number) {
 export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, token, headers = {} } = options
 
+  // Sin conexion, ni siquiera vale la pena intentar una escritura: el
+  // enunciado pide un error especifico para este caso en vez de dejar que
+  // fetch falle solo (las lecturas si se intentan, para poder mostrar datos
+  // cacheados cuando corresponda).
+  if (method !== 'GET' && typeof navigator !== 'undefined' && !navigator.onLine) {
+    throw new ApiClientError(0, 'No es posible realizar esta acción sin conexión al servidor.')
+  }
+
   const finalHeaders: Record<string, string> = { ...headers }
   if (body !== undefined) {
     finalHeaders['Content-Type'] = 'application/json'
