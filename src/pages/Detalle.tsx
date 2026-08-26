@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { PoliticalView, Thread } from '../models'
 import { ViewsService } from '../services/ViewsService'
 import { ThreadsService } from '../services/ThreadsService'
+import { ApiClientError } from '../services/ApiClientError'
 import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
@@ -35,7 +36,8 @@ export function Detalle() {
 
   const [view, setView] = useState<PoliticalView | null>(null)
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [reactionError, setReactionError] = useState<string | null>(null)
   const [reactingSide, setReactingSide] = useState<'a' | 'b' | null>(null)
   const { isFavorite, toggle: toggleFavorite, submitting: favoriteSubmitting, canFavorite } = useFavorite(
     view?.id ?? '',
@@ -50,7 +52,7 @@ export function Detalle() {
     if (!id) return
     let cancelled = false
     setLoading(true)
-    setError(null)
+    setLoadError(null)
 
     ViewsService.getById(id, token)
       .then(({ view: loaded }) => {
@@ -64,7 +66,7 @@ export function Detalle() {
         })
       })
       .catch(() => {
-        if (!cancelled) setError('No se pudo cargar esta publicación.')
+        if (!cancelled) setLoadError('No se pudo cargar esta publicación.')
       })
       .finally(() => {
         if (!cancelled) setLoading(false)
@@ -99,6 +101,7 @@ export function Detalle() {
     }
 
     setReactingSide(sideKey)
+    setReactionError(null)
     try {
       const result = await ViewsService.react(view.id, sideKey, type, token)
       setView((prev) => {
@@ -109,8 +112,10 @@ export function Detalle() {
           sides: prev.sides.map((s) => (s.type === targetType ? { ...s, ...result } : s)),
         }
       })
-    } catch {
-      setError('No se pudo registrar tu reacción. Intentá de nuevo.')
+    } catch (err) {
+      setReactionError(
+        err instanceof ApiClientError ? err.message : 'No se pudo registrar tu reacción. Intentá de nuevo.',
+      )
     } finally {
       setReactingSide(null)
     }
@@ -138,10 +143,10 @@ export function Detalle() {
     return <p className="text-sm text-gray-500 dark:text-gray-400">Cargando publicación…</p>
   }
 
-  if (error || !view) {
+  if (loadError || !view) {
     return (
       <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
-        {error ?? 'Publicación no encontrada.'}
+        {loadError ?? 'Publicación no encontrada.'}
       </p>
     )
   }
@@ -208,6 +213,12 @@ export function Detalle() {
             iniciar sesión
           </Link>{' '}
           para reaccionar (<span aria-hidden="true">👍/👎</span>) y comentar en esta publicación.
+        </p>
+      )}
+
+      {reactionError && (
+        <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">
+          {reactionError}
         </p>
       )}
 
