@@ -96,6 +96,9 @@ export function Navbar() {
 
           {isAuthenticated ? (
             <>
+              <Link to="/views/new" className="underline">
+                Nueva publicación
+              </Link>
               <span>{user?.name}</span>
               <button type="button" onClick={handleLogout} className="underline">
                 Cerrar sesión
