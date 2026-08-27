@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import type { PoliticalView, Thread } from '../models'
 import { ViewsService } from '../services/ViewsService'
 import { ThreadsService } from '../services/ThreadsService'
+import { AdminViewsService } from '../services/AdminViewsService'
 import { ApiClientError } from '../services/ApiClientError'
 import { CacheService } from '../services/CacheService'
 import { CACHE_KEYS } from '../services/cacheKeys'
@@ -49,6 +50,7 @@ export function Detalle() {
   const [threads, setThreads] = useState<Thread[]>([])
   const [threadsLoading, setThreadsLoading] = useState(true)
   const [threadsError, setThreadsError] = useState<string | null>(null)
+  const [unpublishing, setUnpublishing] = useState(false)
 
   useEffect(() => {
     if (!id) return
@@ -123,6 +125,25 @@ export function Detalle() {
     }
   }
 
+  async function handleUnpublish() {
+    if (!view || !token || unpublishing) return
+    if (!window.confirm('¿Despublicar esta publicación? Dejará de ser visible en el tablero.')) return
+
+    setUnpublishing(true)
+    try {
+      const { view: result } = await AdminViewsService.unpublish(view.id, token)
+      setView((prev) => (prev ? { ...prev, status: result.status } : prev))
+      showToast('Publicación despublicada.', 'success')
+    } catch (err) {
+      showToast(
+        err instanceof ApiClientError ? err.message : 'No se pudo despublicar. Intentá de nuevo.',
+        'error',
+      )
+    } finally {
+      setUnpublishing(false)
+    }
+  }
+
   async function handleNewThread(input: { title?: string; content: string }) {
     if (!view || !token) return
     await ThreadsService.create(view.id, { title: input.title, content: input.content }, token)
@@ -185,8 +206,24 @@ export function Detalle() {
               Editar
             </Link>
           )}
+          {user?.role === 'SUPERADMIN' && view.status === 'PUBLISHED' && (
+            <button
+              type="button"
+              onClick={handleUnpublish}
+              disabled={unpublishing}
+              className="rounded-lg border border-red-300 px-3 py-1.5 text-sm text-red-600 disabled:opacity-50 dark:border-red-900 dark:text-red-400"
+            >
+              {unpublishing ? 'Despublicando…' : 'Despublicar'}
+            </button>
+          )}
         </div>
       </div>
+
+      {view.status === 'UNPUBLISHED' && (
+        <p role="status" className="mb-4 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-300">
+          Esta publicación está despublicada — no aparece en el tablero público.
+        </p>
+      )}
 
       <div className="mb-4 flex flex-wrap items-center gap-2 text-xs">
         <span className="rounded-full bg-fuchsia-100 px-2.5 py-1 font-medium text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">
