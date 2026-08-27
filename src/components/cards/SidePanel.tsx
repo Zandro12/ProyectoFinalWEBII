@@ -21,10 +21,12 @@ export function SidePanel({ side, label, accent, canReact, submitting, onReact }
   const accentBorder = accent === 'fuchsia' ? 'border-fuchsia-200 dark:border-fuchsia-900' : 'border-indigo-200 dark:border-indigo-900'
 
   return (
-    <div className={`rounded-xl border ${accentBorder} bg-white p-5 dark:bg-gray-900/60`}>
+    <div className={`min-w-0 rounded-xl border ${accentBorder} bg-white p-5 dark:bg-gray-900/60`}>
       <p className={`text-xs font-semibold tracking-wide uppercase ${accentText}`}>{label}</p>
-      <h2 className="mt-1 text-lg font-semibold">{side.title}</h2>
-      <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300">{side.description}</p>
+      <h2 className="mt-1 [overflow-wrap:anywhere] text-lg font-semibold">{side.title}</h2>
+      <p className="mt-2 min-w-0 [overflow-wrap:anywhere] whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300">
+        {side.description}
+      </p>
 
       {side.sources.length > 0 && (
         <ul className="mt-4 flex flex-col gap-3">

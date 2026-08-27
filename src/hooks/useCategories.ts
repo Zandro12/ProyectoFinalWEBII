@@ -8,9 +8,13 @@ import { CACHE_KEYS, CACHE_TTL } from '../services/cacheKeys'
 // ambas comparten la misma copia de lasdoscaras_categories en vez de
 // pedirla dos veces.
 export function useCategories() {
-  const [categories, setCategories] = useState<Category[]>(
-    () => CacheService.read<Category[]>(CACHE_KEYS.CATEGORIES) ?? [],
-  )
+  const [categories, setCategories] = useState<Category[]>(() => {
+    const fresh = CacheService.read<Category[]>(CACHE_KEYS.CATEGORIES)
+    if (fresh) return fresh
+    // No hay copia fresca, pero si hay una vencida es mejor mostrarla que
+    // un dropdown vacio mientras se resuelve el fetch de abajo.
+    return CacheService.readStale<Category[]>(CACHE_KEYS.CATEGORIES)?.value ?? []
+  })
 
   useEffect(() => {
     if (CacheService.read<Category[]>(CACHE_KEYS.CATEGORIES)) return
@@ -23,8 +27,9 @@ export function useCategories() {
         setCategories(loaded)
       })
       .catch(() => {
-        // El Tablero/Navbar simplemente quedan sin categorias hasta el
-        // proximo intento; no es un error que deba interrumpir la pagina.
+        // El API no respondio: si habia una copia vencida en cache, ya
+        // quedo cargada por el estado inicial de arriba. No hay nada mas
+        // que hacer salvo esperar al proximo intento.
       })
 
     return () => {
