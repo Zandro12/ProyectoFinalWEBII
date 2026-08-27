@@ -283,15 +283,22 @@ export function Detalle() {
         <h2 className="mb-3 text-lg font-semibold">Comentarios</h2>
 
         {isAuthenticated && (
-          <div className="mb-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900/60">
-            <h3 className="mb-2 text-sm font-medium">Iniciar un nuevo hilo</h3>
-            <CommentForm
-              showTitle
-              placeholder="¿Qué querés discutir sobre esta publicación?"
-              submitLabel="Publicar hilo"
-              onSubmit={handleNewThread}
-            />
-          </div>
+          <>
+            <p className="mb-4 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800 dark:border-blue-900 dark:bg-blue-950/50 dark:text-blue-300">
+              Los comentarios pueden ser revisados por un sistema de moderación automática antes o después
+              de publicarse.
+            </p>
+
+            <div className="mb-4 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900/60">
+              <h3 className="mb-2 text-sm font-medium">Iniciar un nuevo hilo</h3>
+              <CommentForm
+                showTitle
+                placeholder="¿Qué querés discutir sobre esta publicación?"
+                submitLabel="Publicar hilo"
+                onSubmit={handleNewThread}
+              />
+            </div>
+          </>
         )}
 
         {threadsLoading && (
