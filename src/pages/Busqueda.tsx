@@ -4,6 +4,7 @@ import type { SearchResponse } from '../models'
 import { ViewsService } from '../services/ViewsService'
 import { useAuth } from '../hooks/useAuth'
 import { formatDate } from '../utils/formatDate'
+import { Skeleton } from '../components/common/Skeleton'
 
 function highlight(text: string | undefined, term: string) {
   if (!text) return null
@@ -100,7 +101,19 @@ export function Busqueda() {
             {data?.views.length ?? 0} resultado{data?.views.length === 1 ? '' : 's'}
           </p>
 
-          {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Buscando…</p>}
+          {loading && (
+            <div role="status" aria-label="Buscando" className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {Array.from({ length: 4 }, (_, i) => (
+                <div key={i} className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <Skeleton className="h-5 w-20 rounded-full" />
+                    <Skeleton className="h-4 w-16" />
+                  </div>
+                  <Skeleton className="h-4 w-3/4" />
+                </div>
+              ))}
+            </div>
+          )}
 
           {error && (
             <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">

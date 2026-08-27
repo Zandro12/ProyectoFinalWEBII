@@ -14,6 +14,7 @@ import { SidePanel } from '../components/cards/SidePanel'
 import { ShareButton } from '../components/common/ShareButton'
 import { CommentThread } from '../components/cards/CommentThread'
 import { CommentForm } from '../components/forms/CommentForm'
+import { Skeleton } from '../components/common/Skeleton'
 import { formatDate } from '../utils/formatDate'
 
 interface HistoryEntry {
@@ -163,7 +164,23 @@ export function Detalle() {
   }
 
   if (loading) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400">Cargando publicación…</p>
+    return (
+      <div role="status" aria-label="Cargando publicación">
+        <Skeleton className="mb-4 h-4 w-32" />
+        <Skeleton className="mb-4 h-6 w-24 rounded-full" />
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="rounded-xl border border-gray-200 p-5 dark:border-gray-800">
+              <Skeleton className="mb-2 h-3 w-20" />
+              <Skeleton className="mb-3 h-5 w-4/5" />
+              <Skeleton className="mb-1 h-4 w-full" />
+              <Skeleton className="mb-4 h-4 w-2/3" />
+              <Skeleton className="h-8 w-32 rounded-lg" />
+            </div>
+          ))}
+        </div>
+      </div>
+    )
   }
 
   if (loadError || !view) {

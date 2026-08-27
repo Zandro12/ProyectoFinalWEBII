@@ -5,6 +5,8 @@ import { ViewsService } from '../../services/ViewsService'
 import { ApiClientError } from '../../services/ApiClientError'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
+import { Modal } from '../../components/common/Modal'
+import { TableSkeleton } from '../../components/common/TableSkeleton'
 
 type FormState = { mode: 'create' } | { mode: 'edit'; category: Category }
 
@@ -167,7 +169,7 @@ export function CategoriesPanel() {
         </button>
       </div>
 
-      {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Cargando categorías…</p>}
+      {loading && <TableSkeleton cols={4} />}
 
       {error && (
         <p
@@ -240,107 +242,93 @@ export function CategoriesPanel() {
       )}
 
       {formState && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="category-form-title"
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900"
-          >
-            <h2 id="category-form-title" className="text-lg font-semibold">
-              {formState.mode === 'create' ? 'Nueva categoría' : 'Editar categoría'}
-            </h2>
+        <Modal onClose={closeForm} labelledBy="category-form-title">
+          <h2 id="category-form-title" className="text-lg font-semibold">
+            {formState.mode === 'create' ? 'Nueva categoría' : 'Editar categoría'}
+          </h2>
 
-            <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3" noValidate>
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="category-name" className="text-sm font-medium">
-                  Nombre
-                </label>
-                <input
-                  id="category-name"
-                  type="text"
-                  required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
-                />
-              </div>
+          <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3" noValidate>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="category-name" className="text-sm font-medium">
+                Nombre
+              </label>
+              <input
+                id="category-name"
+                type="text"
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+              />
+            </div>
 
-              {formError && (
-                <p
-                  role="alert"
-                  className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
-                >
-                  {formError}
-                </p>
-              )}
-
-              <div className="mt-2 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={closeForm}
-                  disabled={submitting}
-                  className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-gray-700"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
-                >
-                  {submitting ? 'Guardando…' : 'Guardar'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {deleteTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-category-title"
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900"
-          >
-            <h2 id="delete-category-title" className="text-lg font-semibold">
-              Eliminar categoría
-            </h2>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              ¿Eliminar "{deleteTarget.name}"? Quedará marcada como inactiva y esta acción no se puede deshacer.
-            </p>
-
-            {deleteError && (
+            {formError && (
               <p
                 role="alert"
-                className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+                className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
               >
-                {deleteError}
+                {formError}
               </p>
             )}
 
-            <div className="mt-5 flex justify-end gap-3">
+            <div className="mt-2 flex justify-end gap-3">
               <button
                 type="button"
-                onClick={closeDelete}
-                disabled={deleting}
+                onClick={closeForm}
+                disabled={submitting}
                 className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-gray-700"
               >
                 Cancelar
               </button>
               <button
-                type="button"
-                onClick={handleDeleteConfirm}
-                disabled={deleting}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+                type="submit"
+                disabled={submitting}
+                className="rounded-lg bg-gradient-to-r from-fuchsia-600 to-indigo-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
               >
-                {deleting ? 'Eliminando…' : 'Eliminar'}
+                {submitting ? 'Guardando…' : 'Guardar'}
               </button>
             </div>
+          </form>
+        </Modal>
+      )}
+
+      {deleteTarget && (
+        <Modal onClose={closeDelete} labelledBy="delete-category-title">
+          <h2 id="delete-category-title" className="text-lg font-semibold">
+            Eliminar categoría
+          </h2>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            ¿Eliminar "{deleteTarget.name}"? Quedará marcada como inactiva y esta acción no se puede deshacer.
+          </p>
+
+          {deleteError && (
+            <p
+              role="alert"
+              className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+            >
+              {deleteError}
+            </p>
+          )}
+
+          <div className="mt-5 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={closeDelete}
+              disabled={deleting}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-gray-700"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleDeleteConfirm}
+              disabled={deleting}
+              className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+            >
+              {deleting ? 'Eliminando…' : 'Eliminar'}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )
