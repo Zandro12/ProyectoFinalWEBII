@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import type { Category } from '../../models'
 import { AdminCategoriesService } from '../../services/AdminCategoriesService'
+import { ViewsService } from '../../services/ViewsService'
 import { ApiClientError } from '../../services/ApiClientError'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
@@ -13,6 +14,7 @@ export function CategoriesPanel() {
   const [categories, setCategories] = useState<Category[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [counts, setCounts] = useState<Record<string, number>>({})
 
   const [formState, setFormState] = useState<FormState | null>(null)
   const [name, setName] = useState('')
@@ -31,7 +33,25 @@ export function CategoriesPanel() {
 
     AdminCategoriesService.list(token)
       .then(({ categories }) => {
-        if (!cancelled) setCategories(categories)
+        if (cancelled) return
+        setCategories(categories)
+
+        // Conteo de publicaciones por categoria: el API no lo trae en
+        // /admin/categories, asi que lo calculamos pidiendo el total de
+        // /views filtrado por categoria (limit=1, solo nos interesa el total).
+        Promise.allSettled(
+          categories.map((category) =>
+            ViewsService.list({ category: category.id, limit: 1 }, token).then(
+              (result) => [category.id, result.total] as const,
+            ),
+          ),
+        ).then((results) => {
+          if (cancelled) return
+          const entries = results
+            .filter((r): r is PromiseFulfilledResult<readonly [string, number]> => r.status === 'fulfilled')
+            .map((r) => r.value)
+          setCounts(Object.fromEntries(entries))
+        })
       })
       .catch(() => {
         if (!cancelled) setError('No se pudieron cargar las categorías. Intentá de nuevo.')
@@ -88,6 +108,7 @@ export function CategoriesPanel() {
       if (formState.mode === 'create') {
         const { category } = await AdminCategoriesService.create({ name: trimmedName }, token)
         setCategories((prev) => [...prev, category])
+        setCounts((prev) => ({ ...prev, [category.id]: 0 }))
         showToast(`Categoría "${category.name}" creada.`, 'success')
       } else {
         const { category } = await AdminCategoriesService.update(formState.category.id, { name: trimmedName }, token)
@@ -167,6 +188,7 @@ export function CategoriesPanel() {
             <thead className="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-900 dark:text-gray-400">
               <tr>
                 <th className="px-4 py-3">Nombre</th>
+                <th className="px-4 py-3">Publicadas</th>
                 <th className="px-4 py-3">Estado</th>
                 <th className="px-4 py-3">Acción</th>
               </tr>
@@ -175,6 +197,7 @@ export function CategoriesPanel() {
               {categories.map((category) => (
                 <tr key={category.id}>
                   <td className="px-4 py-3">{category.name}</td>
+                  <td className="px-4 py-3">{category.id in counts ? counts[category.id] : '…'}</td>
                   <td className="px-4 py-3">
                     <span
                       className={`rounded-full px-2 py-0.5 text-xs font-medium ${
