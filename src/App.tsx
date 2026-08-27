@@ -20,6 +20,7 @@ import { Activate } from './pages/Activate'
 import { UsersPanel } from './pages/admin/UsersPanel'
 import { CategoriesPanel } from './pages/admin/CategoriesPanel'
 import { ModerationPanel } from './pages/admin/ModerationPanel'
+import { NotFound } from './pages/NotFound'
 
 function App() {
   return (
@@ -49,6 +50,7 @@ function App() {
                   <Route path="admin/categories" element={<CategoriesPanel />} />
                   <Route path="admin/moderation" element={<ModerationPanel />} />
                 </Route>
+                <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
           </AuthProvider>
