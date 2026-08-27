@@ -99,7 +99,7 @@ export function Categoria() {
 
       <h1 className="mb-1 text-2xl font-semibold">{category.name}</h1>
       <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">
-        {data?.total ?? 0} publicaciones en esta categoría
+        {data?.total ?? 0} {(data?.total ?? 0) === 1 ? 'publicación' : 'publicaciones'} en esta categoría
       </p>
 
       <div className="mb-6 flex flex-wrap gap-3">
