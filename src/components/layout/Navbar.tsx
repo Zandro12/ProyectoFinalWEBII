@@ -14,6 +14,7 @@ export function Navbar() {
   const [query, setQuery] = useState('')
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const categoriesRef = useRef<HTMLDetailsElement>(null)
+  const adminRef = useRef<HTMLDetailsElement>(null)
 
   function handleLogout() {
     logout()
@@ -99,6 +100,39 @@ export function Navbar() {
               <Link to="/views/new" className="underline">
                 Nueva publicación
               </Link>
+              <Link to="/profile" className="underline">
+                Mi perfil
+              </Link>
+              {user?.role === 'SUPERADMIN' && (
+                <details ref={adminRef} className="relative">
+                  <summary className="cursor-pointer list-none rounded-lg px-2 py-1 text-sm text-gray-600 hover:bg-gray-100 [&::-webkit-details-marker]:hidden dark:text-gray-300 dark:hover:bg-gray-800">
+                    Admin
+                  </summary>
+                  <div className="absolute right-0 z-10 mt-1 w-48 rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-800 dark:bg-gray-900">
+                    <Link
+                      to="/admin/users"
+                      onClick={() => adminRef.current?.removeAttribute('open')}
+                      className="block rounded px-2 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+                    >
+                      Usuarios
+                    </Link>
+                    <Link
+                      to="/admin/categories"
+                      onClick={() => adminRef.current?.removeAttribute('open')}
+                      className="block rounded px-2 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+                    >
+                      Categorías
+                    </Link>
+                    <Link
+                      to="/admin/moderation"
+                      onClick={() => adminRef.current?.removeAttribute('open')}
+                      className="block rounded px-2 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+                    >
+                      Moderación
+                    </Link>
+                  </div>
+                </details>
+              )}
               <span>{user?.name}</span>
               <button type="button" onClick={handleLogout} className="underline">
                 Cerrar sesión
