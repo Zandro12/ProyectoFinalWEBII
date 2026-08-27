@@ -12,12 +12,12 @@ interface CommentThreadProps {
 
 function CommentEntry({ comment }: { comment: CommentReply }) {
   return (
-    <div className="border-l-2 border-gray-200 pl-3 dark:border-gray-700">
+    <div className="min-w-0 border-l-2 border-gray-200 pl-3 dark:border-gray-700">
       <div className="flex items-baseline gap-2 text-xs text-gray-500 dark:text-gray-400">
         <span className="font-medium text-gray-700 dark:text-gray-300">{comment.user.name}</span>
         <span>{formatDate(comment.createdAt)}</span>
       </div>
-      <p className="mt-1 text-sm whitespace-pre-wrap">{comment.content}</p>
+      <p className="mt-1 [overflow-wrap:anywhere] text-sm whitespace-pre-wrap">{comment.content}</p>
     </div>
   )
 }
@@ -26,8 +26,8 @@ export function CommentThread({ thread, canComment, onReply, onNewComment }: Com
   const [replyingTo, setReplyingTo] = useState<string | null>(null)
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900/60">
-      {thread.title && <h3 className="mb-3 font-medium">{thread.title}</h3>}
+    <div className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900/60">
+      {thread.title && <h3 className="mb-3 [overflow-wrap:anywhere] font-medium">{thread.title}</h3>}
 
       <div className="flex flex-col gap-4">
         {thread.comments.map((comment: Comment) => (

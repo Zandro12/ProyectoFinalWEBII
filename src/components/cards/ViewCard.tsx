@@ -18,7 +18,7 @@ export function ViewCard({ view }: { view: PoliticalView }) {
       onKeyDown={(e) => {
         if (e.key === 'Enter') navigate(`/views/${view.id}`)
       }}
-      className="block cursor-pointer rounded-xl border border-gray-200 bg-white p-4 transition hover:border-fuchsia-300 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 dark:border-gray-800 dark:bg-gray-900/60 dark:hover:border-fuchsia-800"
+      className="block min-w-0 cursor-pointer rounded-xl border border-gray-200 bg-white p-4 transition hover:border-fuchsia-300 hover:shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-500 dark:border-gray-800 dark:bg-gray-900/60 dark:hover:border-fuchsia-800"
     >
       <div className="mb-3 flex items-center justify-between gap-2 text-xs">
         <span className="rounded-full bg-fuchsia-100 px-2.5 py-1 font-medium text-fuchsia-700 dark:bg-fuchsia-950 dark:text-fuchsia-300">
@@ -49,23 +49,49 @@ export function ViewCard({ view }: { view: PoliticalView }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <div>
+      {view.hashtags.length > 0 && (
+        <div className="mb-3 flex flex-wrap gap-1.5 text-xs text-gray-500 dark:text-gray-400">
+          {view.hashtags.map((hashtag) => (
+            <span key={hashtag.id}>#{hashtag.name}</span>
+          ))}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="min-w-0">
           <p className="text-[11px] font-semibold tracking-wide text-fuchsia-600 uppercase dark:text-fuchsia-400">
             Postura
           </p>
-          <p className="line-clamp-2 font-medium">{side?.title}</p>
+          <p className="line-clamp-2 [overflow-wrap:anywhere] font-medium">{side?.title}</p>
+          {side?.description && (
+            <p className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-sm text-gray-500 dark:text-gray-400">
+              {side.description}
+            </p>
+          )}
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+            <span aria-hidden="true">👍</span> {side?.likeCount ?? 0} · <span aria-hidden="true">👎</span>{' '}
+            {side?.dislikeCount ?? 0}
+          </p>
         </div>
-        <div>
+        <div className="min-w-0">
           <p className="text-[11px] font-semibold tracking-wide text-indigo-600 uppercase dark:text-indigo-400">
             Contrapostura
           </p>
-          <p className="line-clamp-2 font-medium">{counterpart?.title}</p>
+          <p className="line-clamp-2 [overflow-wrap:anywhere] font-medium">{counterpart?.title}</p>
+          {counterpart?.description && (
+            <p className="mt-1 line-clamp-2 [overflow-wrap:anywhere] text-sm text-gray-500 dark:text-gray-400">
+              {counterpart.description}
+            </p>
+          )}
+          <p className="mt-2 text-xs text-gray-500 dark:text-gray-400">
+            <span aria-hidden="true">👍</span> {counterpart?.likeCount ?? 0} · <span aria-hidden="true">👎</span>{' '}
+            {counterpart?.dislikeCount ?? 0}
+          </p>
         </div>
       </div>
 
       <div className="mt-3 flex items-center justify-between text-sm text-gray-500 dark:text-gray-400">
-        <span>
+        <span className="min-w-0 truncate">
           por{' '}
           <Link
             to={`/authors/${view.author.id}`}
@@ -75,9 +101,8 @@ export function ViewCard({ view }: { view: PoliticalView }) {
             {view.author.name}
           </Link>
         </span>
-        <span>
-          <span aria-hidden="true">👍</span> {view.totalLikes} · <span aria-hidden="true">👎</span>{' '}
-          {view.totalDislikes} · <span aria-hidden="true">💬</span> {view._count.threads}
+        <span className="shrink-0">
+          <span aria-hidden="true">💬</span> {view._count.threads}
         </span>
       </div>
     </div>
