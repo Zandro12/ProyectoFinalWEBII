@@ -1,45 +1,43 @@
 import { useEffect, useState } from 'react'
-import type { Category, ListViewsResponse, ViewSort } from '../models'
-import { CategoriesService } from '../services/CategoriesService'
+import type { ListViewsResponse, ViewSort } from '../models'
 import { ViewsService } from '../services/ViewsService'
 import { CacheService } from '../services/CacheService'
-import { CACHE_KEYS, CACHE_TTL } from '../services/cacheKeys'
+import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
+import { useCategories } from '../hooks/useCategories'
 import { ViewCard } from '../components/cards/ViewCard'
 
 interface Filters {
   category: string
   sort: ViewSort
+  hashtag: string
 }
 
-const DEFAULT_FILTERS: Filters = { category: '', sort: 'recent' }
+const DEFAULT_FILTERS: Filters = { category: '', sort: 'recent', hashtag: '' }
 const PAGE_SIZE = 12
-
-async function loadCategories(): Promise<Category[]> {
-  const cached = CacheService.read<Category[]>(CACHE_KEYS.CATEGORIES)
-  if (cached) return cached
-
-  const { categories } = await CategoriesService.list()
-  CacheService.write(CACHE_KEYS.CATEGORIES, categories, CACHE_TTL.CATEGORIES)
-  return categories
-}
+const HASHTAG_DEBOUNCE_MS = 300
 
 export function Tablero() {
   const { token } = useAuth()
-  const [categories, setCategories] = useState<Category[]>([])
+  const categories = useCategories()
   const [filters, setFilters] = useState<Filters>(
-    () => CacheService.read<Filters>(CACHE_KEYS.FILTERS) ?? DEFAULT_FILTERS,
+    () => ({ ...DEFAULT_FILTERS, ...CacheService.read<Filters>(CACHE_KEYS.FILTERS) }),
   )
+  const [hashtagInput, setHashtagInput] = useState(filters.hashtag)
   const [page, setPage] = useState(1)
   const [data, setData] = useState<ListViewsResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // Debounce del texto de hashtag antes de que pase a ser un filtro real
+  // (y de ahi se persista y dispare la llamada al API).
   useEffect(() => {
-    loadCategories()
-      .then(setCategories)
-      .catch(() => setCategories([]))
-  }, [])
+    const timer = setTimeout(() => {
+      updateFilters({ hashtag: hashtagInput.trim() })
+    }, HASHTAG_DEBOUNCE_MS)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hashtagInput])
 
   useEffect(() => {
     let cancelled = false
@@ -49,6 +47,7 @@ export function Tablero() {
     ViewsService.list(
       {
         category: filters.category || undefined,
+        hashtag: filters.hashtag || undefined,
         sort: filters.sort,
         page,
         limit: PAGE_SIZE,
@@ -71,10 +70,12 @@ export function Tablero() {
   }, [filters, page, token])
 
   function updateFilters(next: Partial<Filters>) {
-    const merged = { ...filters, ...next }
-    setFilters(merged)
+    setFilters((current) => {
+      const merged = { ...current, ...next }
+      CacheService.write(CACHE_KEYS.FILTERS, merged)
+      return merged
+    })
     setPage(1)
-    CacheService.write(CACHE_KEYS.FILTERS, merged)
   }
 
   const totalPages = data ? Math.max(1, Math.ceil(data.total / PAGE_SIZE)) : 1
@@ -97,6 +98,15 @@ export function Tablero() {
             </option>
           ))}
         </select>
+
+        <input
+          type="text"
+          aria-label="Filtrar por hashtag"
+          placeholder="Filtrar por hashtag…"
+          value={hashtagInput}
+          onChange={(e) => setHashtagInput(e.target.value)}
+          className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
+        />
 
         <select
           aria-label="Ordenar por"

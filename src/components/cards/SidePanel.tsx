@@ -1,4 +1,5 @@
 import type { ViewSide } from '../../models'
+import { getYoutubeEmbedUrl } from '../../utils/youtube'
 
 const SOURCE_LABEL: Record<ViewSide['sources'][number]['type'], string> = {
   LINK: 'Enlace',
@@ -26,19 +27,33 @@ export function SidePanel({ side, label, accent, canReact, submitting, onReact }
       <p className="mt-2 whitespace-pre-wrap text-sm text-gray-700 dark:text-gray-300">{side.description}</p>
 
       {side.sources.length > 0 && (
-        <ul className="mt-4 flex flex-col gap-1">
-          {side.sources.map((source) => (
-            <li key={source.id} className="text-sm">
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noreferrer"
-                className={`underline ${accentText}`}
-              >
-                {source.label ?? SOURCE_LABEL[source.type]}
-              </a>
-            </li>
-          ))}
+        <ul className="mt-4 flex flex-col gap-3">
+          {side.sources.map((source) => {
+            const embedUrl = source.type === 'YOUTUBE' ? getYoutubeEmbedUrl(source.url) : null
+            return (
+              <li key={source.id} className="text-sm">
+                <a
+                  href={source.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`underline ${accentText}`}
+                >
+                  {source.label ?? SOURCE_LABEL[source.type]}
+                </a>
+
+                {embedUrl && (
+                  <div className="mt-2 aspect-video w-full max-w-md overflow-hidden rounded-lg">
+                    <iframe
+                      src={embedUrl}
+                      title={source.label ?? `Video de ${label.toLowerCase()}`}
+                      className="h-full w-full"
+                      allowFullScreen
+                    />
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ul>
       )}
 

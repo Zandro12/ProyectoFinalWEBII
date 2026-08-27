@@ -2,15 +2,18 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 import { useTheme } from '../../hooks/useTheme'
+import { useCategories } from '../../hooks/useCategories'
 
 const SEARCH_DEBOUNCE_MS = 300
 
 export function Navbar() {
   const { isAuthenticated, user, logout } = useAuth()
   const { theme, toggleTheme } = useTheme()
+  const categories = useCategories()
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const categoriesRef = useRef<HTMLDetailsElement>(null)
 
   function handleLogout() {
     logout()
@@ -43,9 +46,32 @@ export function Navbar() {
   return (
     <header className="border-b border-gray-200 dark:border-gray-800">
       <nav className="mx-auto flex max-w-4xl items-center justify-between gap-4 px-4 py-3">
-        <Link to="/" className="text-lg font-semibold">
-          LasDosCaras
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link to="/" className="text-lg font-semibold">
+            LasDosCaras
+          </Link>
+
+          <details ref={categoriesRef} className="relative">
+            <summary className="cursor-pointer list-none rounded-lg px-2 py-1 text-sm text-gray-600 hover:bg-gray-100 [&::-webkit-details-marker]:hidden dark:text-gray-300 dark:hover:bg-gray-800">
+              Categorías
+            </summary>
+            <div className="absolute z-10 mt-1 w-48 rounded-lg border border-gray-200 bg-white p-1 shadow-lg dark:border-gray-800 dark:bg-gray-900">
+              {categories.length === 0 && (
+                <p className="px-2 py-1 text-xs text-gray-500 dark:text-gray-400">Cargando…</p>
+              )}
+              {categories.map((category) => (
+                <Link
+                  key={category.id}
+                  to={`/categories/${category.id}`}
+                  onClick={() => categoriesRef.current?.removeAttribute('open')}
+                  className="block rounded px-2 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-800"
+                >
+                  {category.name}
+                </Link>
+              ))}
+            </div>
+          </details>
+        </div>
 
         <input
           type="search"
