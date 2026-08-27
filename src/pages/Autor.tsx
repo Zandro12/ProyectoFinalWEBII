@@ -7,6 +7,8 @@ import { ApiClientError } from '../services/ApiClientError'
 import { useAuth } from '../hooks/useAuth'
 import { formatDate } from '../utils/formatDate'
 import { ViewCard } from '../components/cards/ViewCard'
+import { ViewCardSkeletonGrid } from '../components/common/ViewCardSkeletonGrid'
+import { Skeleton } from '../components/common/Skeleton'
 
 export function Autor() {
   const { id } = useParams<{ id: string }>()
@@ -47,7 +49,13 @@ export function Autor() {
   }, [id, token])
 
   if (loading) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400">Cargando perfil…</p>
+    return (
+      <div role="status" aria-label="Cargando perfil de autor">
+        <Skeleton className="mb-1 h-8 w-48" />
+        <Skeleton className="mb-6 h-4 w-64" />
+        <ViewCardSkeletonGrid />
+      </div>
+    )
   }
 
   if (error || !author) {

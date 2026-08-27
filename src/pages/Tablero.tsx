@@ -6,6 +6,7 @@ import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
 import { useCategories } from '../hooks/useCategories'
 import { ViewCard } from '../components/cards/ViewCard'
+import { ViewCardSkeletonGrid } from '../components/common/ViewCardSkeletonGrid'
 
 interface Filters {
   category: string
@@ -120,7 +121,7 @@ export function Tablero() {
         </select>
       </div>
 
-      {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Cargando publicaciones…</p>}
+      {loading && <ViewCardSkeletonGrid />}
 
       {error && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">

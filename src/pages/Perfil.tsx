@@ -8,6 +8,7 @@ import { CACHE_KEYS } from '../services/cacheKeys'
 import { useAuth } from '../hooks/useAuth'
 import { useToast } from '../hooks/useToast'
 import { formatDate } from '../utils/formatDate'
+import { Skeleton } from '../components/common/Skeleton'
 
 type Tab = 'datos' | 'publicaciones' | 'favoritos' | 'historial'
 
@@ -28,6 +29,19 @@ const TABS: { key: Tab; label: string }[] = [
 const ROLE_LABEL: Record<string, string> = {
   USER: 'Usuario',
   SUPERADMIN: 'Superadmin',
+}
+
+function ListRowSkeleton() {
+  return (
+    <div role="status" aria-label="Cargando" className="flex flex-col gap-3">
+      {Array.from({ length: 3 }, (_, i) => (
+        <div key={i} className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+          <Skeleton className="mb-2 h-4 w-2/3" />
+          <Skeleton className="h-3 w-1/3" />
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function Perfil() {
@@ -185,9 +199,7 @@ export function Perfil() {
       )}
       {activeTab === 'publicaciones' && (
         <div>
-          {myViewsLoading && (
-            <p className="text-sm text-gray-500 dark:text-gray-400">Cargando tus publicaciones…</p>
-          )}
+          {myViewsLoading && <ListRowSkeleton />}
 
           {myViewsError && (
             <p
@@ -245,9 +257,7 @@ export function Perfil() {
       )}
       {activeTab === 'favoritos' && (
         <div>
-          {favoritesLoading && (
-            <p className="text-sm text-gray-500 dark:text-gray-400">Cargando tus favoritos…</p>
-          )}
+          {favoritesLoading && <ListRowSkeleton />}
 
           {favoritesError && (
             <p

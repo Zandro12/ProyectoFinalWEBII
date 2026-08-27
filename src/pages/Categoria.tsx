@@ -5,6 +5,8 @@ import { CategoriesService } from '../services/CategoriesService'
 import { ViewsService } from '../services/ViewsService'
 import { useAuth } from '../hooks/useAuth'
 import { ViewCard } from '../components/cards/ViewCard'
+import { ViewCardSkeletonGrid } from '../components/common/ViewCardSkeletonGrid'
+import { Skeleton } from '../components/common/Skeleton'
 
 const PAGE_SIZE = 12
 
@@ -85,7 +87,14 @@ export function Categoria() {
   }
 
   if (!category) {
-    return <p className="text-sm text-gray-500 dark:text-gray-400">Cargando categoría…</p>
+    return (
+      <div role="status" aria-label="Cargando categoría">
+        <Skeleton className="mb-4 h-4 w-40" />
+        <Skeleton className="mb-1 h-8 w-56" />
+        <Skeleton className="mb-6 h-4 w-64" />
+        <ViewCardSkeletonGrid />
+      </div>
+    )
   }
 
   return (
@@ -124,7 +133,7 @@ export function Categoria() {
         </select>
       </div>
 
-      {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Cargando publicaciones…</p>}
+      {loading && <ViewCardSkeletonGrid />}
 
       {error && (
         <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400">

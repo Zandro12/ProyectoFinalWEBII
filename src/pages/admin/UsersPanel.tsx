@@ -4,6 +4,8 @@ import { AdminUsersService } from '../../services/AdminUsersService'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
 import { formatDate } from '../../utils/formatDate'
+import { Modal } from '../../components/common/Modal'
+import { TableSkeleton } from '../../components/common/TableSkeleton'
 
 const PAGE_SIZE = 10
 
@@ -102,7 +104,7 @@ export function UsersPanel() {
         className="mb-6 w-full max-w-sm rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-fuchsia-500 focus:ring-2 focus:ring-fuchsia-500/30 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
       />
 
-      {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Cargando usuarios…</p>}
+      {loading && <TableSkeleton cols={6} />}
 
       {error && (
         <p
@@ -192,51 +194,44 @@ export function UsersPanel() {
       )}
 
       {confirmTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="confirm-ban-title"
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900"
-          >
-            <h2 id="confirm-ban-title" className="text-lg font-semibold">
-              {confirmTarget.status === 'SUSPENDED' ? 'Desbanear usuario' : 'Banear usuario'}
-            </h2>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              {confirmTarget.status === 'SUSPENDED'
-                ? `¿Reactivar a ${confirmTarget.name}?`
-                : `¿Banear a ${confirmTarget.name}? No va a poder iniciar sesión.`}
+        <Modal onClose={closeConfirm} labelledBy="confirm-ban-title">
+          <h2 id="confirm-ban-title" className="text-lg font-semibold">
+            {confirmTarget.status === 'SUSPENDED' ? 'Desbanear usuario' : 'Banear usuario'}
+          </h2>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            {confirmTarget.status === 'SUSPENDED'
+              ? `¿Reactivar a ${confirmTarget.name}?`
+              : `¿Banear a ${confirmTarget.name}? No va a poder iniciar sesión.`}
+          </p>
+
+          {actionError && (
+            <p
+              role="alert"
+              className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+            >
+              {actionError}
             </p>
+          )}
 
-            {actionError && (
-              <p
-                role="alert"
-                className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
-              >
-                {actionError}
-              </p>
-            )}
-
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={closeConfirm}
-                disabled={actionLoading}
-                className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-gray-700"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirm}
-                disabled={actionLoading}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
-              >
-                {actionLoading ? 'Procesando…' : confirmTarget.status === 'SUSPENDED' ? 'Desbanear' : 'Banear'}
-              </button>
-            </div>
+          <div className="mt-5 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={closeConfirm}
+              disabled={actionLoading}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-gray-700"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirm}
+              disabled={actionLoading}
+              className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+            >
+              {actionLoading ? 'Procesando…' : confirmTarget.status === 'SUSPENDED' ? 'Desbanear' : 'Banear'}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )

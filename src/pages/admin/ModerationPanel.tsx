@@ -5,6 +5,8 @@ import { AdminViewsService } from '../../services/AdminViewsService'
 import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
 import { formatDate } from '../../utils/formatDate'
+import { Modal } from '../../components/common/Modal'
+import { TableSkeleton } from '../../components/common/TableSkeleton'
 
 const PAGE_SIZE = 10
 
@@ -110,7 +112,7 @@ export function ModerationPanel() {
         <option value="UNPUBLISHED">Despublicadas</option>
       </select>
 
-      {loading && <p className="text-sm text-gray-500 dark:text-gray-400">Cargando publicaciones…</p>}
+      {loading && <TableSkeleton cols={7} />}
 
       {error && (
         <p
@@ -219,55 +221,48 @@ export function ModerationPanel() {
       )}
 
       {confirmTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 px-4">
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="confirm-publish-title"
-            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-lg dark:bg-gray-900"
-          >
-            <h2 id="confirm-publish-title" className="text-lg font-semibold">
-              {confirmTarget.status === 'PUBLISHED' ? 'Despublicar publicación' : 'Republicar publicación'}
-            </h2>
-            <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
-              {confirmTarget.status === 'PUBLISHED'
-                ? 'La publicación dejará de verse en el tablero público.'
-                : 'La publicación va a volver a verse en el tablero público.'}
+        <Modal onClose={closeConfirm} labelledBy="confirm-publish-title">
+          <h2 id="confirm-publish-title" className="text-lg font-semibold">
+            {confirmTarget.status === 'PUBLISHED' ? 'Despublicar publicación' : 'Republicar publicación'}
+          </h2>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-400">
+            {confirmTarget.status === 'PUBLISHED'
+              ? 'La publicación dejará de verse en el tablero público.'
+              : 'La publicación va a volver a verse en el tablero público.'}
+          </p>
+
+          {actionError && (
+            <p
+              role="alert"
+              className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
+            >
+              {actionError}
             </p>
+          )}
 
-            {actionError && (
-              <p
-                role="alert"
-                className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/50 dark:text-red-400"
-              >
-                {actionError}
-              </p>
-            )}
-
-            <div className="mt-5 flex justify-end gap-3">
-              <button
-                type="button"
-                onClick={closeConfirm}
-                disabled={actionLoading}
-                className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-gray-700"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirm}
-                disabled={actionLoading}
-                className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
-              >
-                {actionLoading
-                  ? 'Procesando…'
-                  : confirmTarget.status === 'PUBLISHED'
-                    ? 'Despublicar'
-                    : 'Republicar'}
-              </button>
-            </div>
+          <div className="mt-5 flex justify-end gap-3">
+            <button
+              type="button"
+              onClick={closeConfirm}
+              disabled={actionLoading}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm disabled:opacity-50 dark:border-gray-700"
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirm}
+              disabled={actionLoading}
+              className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50"
+            >
+              {actionLoading
+                ? 'Procesando…'
+                : confirmTarget.status === 'PUBLISHED'
+                  ? 'Despublicar'
+                  : 'Republicar'}
+            </button>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   )
