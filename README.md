@@ -76,6 +76,22 @@ Cada carpeta tiene su propio `README.md` explicando qué va ahí.
 
 ## Capturas de pantalla
 
-Pendiente: agregar capturas de las vistas principales (Tablero, Detalle de
-publicación, Login, Panel de Superadmin) una vez que estemos listo equipo tengampos el
-backend corriendo con datos de prueba. Sin el API activo no hacemos ninguna prueba real
+### Tablero
+
+![Tablero](docs/screenshots/tablero.png)
+
+### Detalle de publicación
+
+![Detalle de publicación](docs/screenshots/detalle.png)
+
+### Crear publicación
+
+![Crear publicación](docs/screenshots/crear-publicacion.png)
+
+### Login
+
+![Login](docs/screenshots/login.png)
+
+### Modo oscuro
+
+![Modo oscuro](docs/screenshots/modo-oscuro.png)
