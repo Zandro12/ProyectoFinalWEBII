@@ -154,8 +154,12 @@ export function ModerationPanel() {
                           {STATUS_LABEL[view.status]}
                         </span>
                       </td>
-                      <td className="px-4 py-3">
-                        👍 {view.totalLikes} · 👎 {view.totalDislikes}
+                      <td
+                        className="px-4 py-3"
+                        aria-label={`${view.totalLikes} likes, ${view.totalDislikes} dislikes`}
+                      >
+                        <span aria-hidden="true">👍</span> {view.totalLikes} ·{' '}
+                        <span aria-hidden="true">👎</span> {view.totalDislikes}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex gap-3">
